@@ -1,5 +1,17 @@
 # FinBrief 简报与展示
 
+## 本地一体化启动
+
+安装依赖并配置 .env 后，在项目根目录运行 `.\.venv\Scripts\python.exe -m agent_service.local`。访问 http://127.0.0.1:18080/input/ 提交英文原文，http://127.0.0.1:18080/ui/ 查看简报。无需另启旧版界面。18080 仅绑定本机，保存最近一次结果，重启清空。
+
+核实主机指纹后，在独立终端保持 SSH 隧道运行：
+
+    ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:18001:127.0.0.1:8001 -p 10922 YOUR_SSH_USER@10.50.16.28
+
+将 YOUR_SSH_USER 替换为授权用户名。MODEL_API_BASE_URL 指向 http://127.0.0.1:18001，AGENT_RESULT_URL 指向 http://127.0.0.1:18080/result。可用 GET /result 查询，空记录为 204。POST /analyze 接收 text 和可选的 headline、attribute。只接受就绪的 real 模型。默认对全文执行情绪、实体和关系分析。黄金标题需另填原文片段，含 gold 或 XAU 时执行，属性默认 price_up。每次提交会替换上次结果。
+
+## 单独启动展示页
+
 模型侧遵循 [v1 草案](../api_contract.md)，每次 POST /v1/analyze 只返回一项任务。Agent 需保留请求原文，收集各任务完整响应后调用 generate_briefing(text, rows)。收到单项 HTTP 响应时可调用 validate_response(row, http_status) 校验。运行时从项目根目录读取 task_catalog.json，examples.json 仅用于测试。
 
 以下 GET 地址是本地页面额外约定的可选汇总适配层，模型服务没有定义此路由。独立页面自动刷新需要上游提供该地址。
