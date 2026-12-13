@@ -1,0 +1,64 @@
+{
+  "contract_version": "v1",
+  "description": "Synthetic Mock fixtures. Responses are illustrative and are not recorded model predictions.",
+  "health": {
+    "http_status": 200,
+    "response": {"status": "ok", "mode": "mock", "model_ready": true, "contract_version": "v1"}
+  },
+  "cases": [
+    {
+      "id": "headline_price_up",
+      "request": {"task": "headline", "text": "Gold prices rise as the dollar weakens", "params": {"attribute": "price_up"}},
+      "http_status": 200,
+      "response": {"status": "success", "mode": "mock", "task": "headline", "result": {"attribute": "price_up", "value": "yes"}, "raw_output": "Yes", "latency_ms": 0, "error": null}
+    },
+    {
+      "id": "sentiment_positive",
+      "request": {"task": "sentiment", "text": "The company reported higher revenue and profits this quarter.", "params": {}},
+      "http_status": 200,
+      "response": {"status": "success", "mode": "mock", "task": "sentiment", "result": {"label": "positive"}, "raw_output": "positive", "latency_ms": 0, "error": null}
+    },
+    {
+      "id": "ner_entities",
+      "request": {"task": "ner", "text": "Maya Chen joined Northstar Capital in London.", "params": {}},
+      "http_status": 200,
+      "response": {"status": "success", "mode": "mock", "task": "ner", "result": {"entities": [{"text": "Maya Chen", "type": "person"}, {"text": "Northstar Capital", "type": "organization"}, {"text": "London", "type": "location"}]}, "raw_output": "Maya Chen is a person, Northstar Capital is an organization, London is a location", "latency_ms": 0, "error": null}
+    },
+    {
+      "id": "finred_triple",
+      "request": {"task": "finred", "text": "Northstar Capital was founded by Maya Chen.", "params": {}},
+      "http_status": 200,
+      "response": {"status": "success", "mode": "mock", "task": "finred", "result": {"triples": [{"head": "Northstar Capital", "relation": "founded_by", "tail": "Maya Chen"}]}, "raw_output": "founded_by: Northstar Capital, Maya Chen", "latency_ms": 0, "error": null}
+    },
+    {
+      "id": "ner_empty",
+      "request": {"task": "ner", "text": "Revenue rose in the latest quarter.", "params": {}},
+      "http_status": 200,
+      "response": {"status": "success", "mode": "mock", "task": "ner", "result": {"entities": []}, "raw_output": "None", "latency_ms": 0, "error": null}
+    },
+    {
+      "id": "finred_empty",
+      "request": {"task": "finred", "text": "Trading volume was unchanged.", "params": {}},
+      "http_status": 200,
+      "response": {"status": "success", "mode": "mock", "task": "finred", "result": {"triples": []}, "raw_output": "None", "latency_ms": 0, "error": null}
+    },
+    {
+      "id": "headline_not_applicable",
+      "request": {"task": "headline", "text": "A retailer opens two new stores", "params": {"attribute": "price"}},
+      "http_status": 200,
+      "response": {"status": "not_applicable", "mode": "mock", "task": "headline", "result": null, "raw_output": null, "latency_ms": 0, "error": {"code": "task_not_applicable", "message": "This fixture has no applicable gold news headline."}}
+    },
+    {
+      "id": "headline_invalid_attribute",
+      "request": {"task": "headline", "text": "Gold prices rise as the dollar weakens", "params": {"attribute": "unsupported_attribute"}},
+      "http_status": 400,
+      "response": {"status": "invalid_input", "mode": "mock", "task": "headline", "result": null, "raw_output": null, "latency_ms": 0, "error": {"code": "invalid_params", "message": "Unsupported headline attribute."}}
+    },
+    {
+      "id": "finred_parse_failure",
+      "request": {"task": "finred", "text": "A company announced a strategic partnership.", "params": {}},
+      "http_status": 500,
+      "response": {"status": "error", "mode": "mock", "task": "finred", "result": null, "raw_output": "A strategic relationship was announced.", "latency_ms": 0, "error": {"code": "output_parse_error", "message": "The generated text could not be parsed as a supported triple."}}
+    }
+  ]
+}

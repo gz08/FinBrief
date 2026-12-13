@@ -1,5 +1,9 @@
 # FinBrief 简报与展示
 
+模型侧遵循 [v1 草案](../api_contract.md)，每次 POST /v1/analyze 只返回一项任务。Agent 需保留请求原文，收集各任务完整响应后调用 generate_briefing(text, rows)。收到单项 HTTP 响应时可调用 validate_response(row, http_status) 校验。运行时从项目根目录读取 task_catalog.json，examples.json 仅用于测试。
+
+以下 GET 地址是本地页面额外约定的可选汇总适配层，模型服务没有定义此路由。独立页面自动刷新需要上游提供该地址。
+
 在项目根目录用 PowerShell 执行，已有环境可跳过前两行。仅在没有 .env 时复制模板。
 
     py -3.10 -m venv .venv

@@ -1,0 +1,79 @@
+{
+  "contract_version": "v1",
+  "status": "draft",
+  "dataset": "benchmark-final-v1",
+  "model": {
+    "base": "unsloth/Qwen3-8B-unsloth-bnb-4bit",
+    "revision": "62efd7f9d748e394734a7adae2adf96e13a2abc8",
+    "adapter": "E4-Extended Stage 7"
+  },
+  "prompt": {
+    "context_tokens": 2048,
+    "user_message_template": "{instruction}\n\nInput: {text}\n\nOutput rules: {output_rule}",
+    "add_generation_prompt": true,
+    "enable_thinking": false,
+    "decoding": "greedy"
+  },
+  "tasks": {
+    "headline": {
+      "scope": "An original English headline about gold. Ask about one supported attribute.",
+      "params": {"required": ["attribute"], "optional": [], "defaults": {}},
+      "labels": ["yes", "no"],
+      "max_new_tokens": 8,
+      "output_rule": "Output only Yes or No, without explanation or punctuation.",
+      "attributes": {
+        "price": "Does the news headline talk about price? Please choose an answer from {Yes/No}.",
+        "price_up": "Does the news headline talk about price going up? Please choose an answer from {Yes/No}.",
+        "price_constant": "Does the news headline talk about price staying constant? Please choose an answer from {Yes/No}.",
+        "price_down": "Does the news headline talk about price going down? Please choose an answer from {Yes/No}.",
+        "price_past": "Does the news headline talk about price in the past? Please choose an answer from {Yes/No}.",
+        "price_future": "Does the news headline talk about price in the future? Please choose an answer from {Yes/No}.",
+        "event_past": "Does the news headline talk about a general event (apart from prices) in the past? Please choose an answer from {Yes/No}.",
+        "event_future": "Does the news headline talk about a general event (apart from prices) in the future? Please choose an answer from {Yes/No}.",
+        "gold_asset_comparison": "Does the news headline compare gold with any other asset? Please choose an answer from {Yes/No}."
+      }
+    },
+    "sentiment": {
+      "scope": "An English financial news excerpt.",
+      "params": {"required": [], "optional": [], "defaults": {}},
+      "instruction": "What is the sentiment of this news? Please choose an answer from {negative/neutral/positive}.",
+      "labels": ["negative", "neutral", "positive"],
+      "max_new_tokens": 16,
+      "output_rule": "Output exactly one label from the options in the instruction. Give only the label, with no explanation or punctuation."
+    },
+    "ner": {
+      "scope": "An English financial sentence or short text with possible named entities.",
+      "params": {"required": [], "optional": [], "defaults": {}},
+      "instruction": "Please extract entities and their types from the input sentence, entity types should be chosen from {person/organization/location}.",
+      "entity_types": ["person", "organization", "location"],
+      "max_new_tokens": 128,
+      "output_rule": "Output only a comma-separated list in the exact form 'entity is a person', 'entity is an organization', or 'entity is a location'. Copy entity names from the input. If there are no entities, output None."
+    },
+    "finred": {
+      "scope": "An English financial sentence or short text that can contain supported relationships.",
+      "params": {"required": [], "optional": [], "defaults": {}},
+      "evaluation_mode": "extract",
+      "instruction": "Given the input sentence, please extract the subject and object containing a certain relation in the sentence according to the following relation types, in the format of \"relation1: word1, word2; relation2: word3, word4\". Relations include: product/material produced; manufacturer; distributed by; industry; position held; original broadcaster; owned by; founded by; distribution format; headquarters location; stock exchange; currency; parent organization; chief executive officer; director/manager; owner of; operator; member of; employer; chairperson; platform; subsidiary; legal form; publisher; developer; brand; business division; location of formation; creator.",
+      "max_new_tokens": 192,
+      "output_rule_template": "Output only semicolon-separated triples in the form 'relation_identifier: subject, object'. Copy entity names from the input. If there are no relations, output None. Relation identifiers: {relation_ids}.",
+      "relation_ids": [
+        "product_or_material_produced", "manufacturer", "distributed_by",
+        "industry", "position_held", "original_broadcaster", "owned_by",
+        "founded_by", "distribution_format", "headquarters_location",
+        "stock_exchange", "currency", "parent_organization",
+        "chief_executive_officer", "director_/_manager", "owner_of", "operator",
+        "member_of", "employer", "chairperson", "platform", "subsidiary",
+        "legal_form", "publisher", "developer", "brand", "business_division",
+        "location_of_formation", "creator"
+      ]
+    }
+  },
+  "verification_sources": {
+    "instruction_templates": "data/splits/benchmark-final-v1/manifest.json (train and eval parquet instruction columns)",
+    "prompt_format": "reports/e0-pilot-v1/pilot_run.py",
+    "parser": "reports/e0-pilot-v1/pilot_score.py",
+    "parser_sha256": "bc4964819d2f922d6c5ab30e466326682fb92de8cf95adb16e7716002901e6fe",
+    "generation": "experiments/unified-test-v1/test_entry.py and freeze.json",
+    "relation_ids": "FinGPT/fingpt/FinGPT_Benchmark/benchmarks/finred.py"
+  }
+}

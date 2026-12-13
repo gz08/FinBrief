@@ -18,29 +18,62 @@ headline 仅判断黄金标题属性，情绪不代表风险，关系不代表�
 不得补全缺失、失败、不适用或空结果，不得引入外部事实、预测股价、承诺收益或推荐投资。"""
 
 
+CATALOG = json.loads((Path(__file__).resolve().parents[1] /
+                      "task_catalog.json").read_text(encoding="utf-8-sig"))["tasks"]
+
+
+def validate_response(row, http_status=None):
+    """Validate one model response before associating it with a report."""
+    required = {"task", "mode", "status", "result", "raw_output", "latency_ms", "error"}
+    if not isinstance(row, dict) or not required.issubset(row):
+        raise ValueError("响应缺少 v1 字段")
+    task, status, result = row["task"], row["status"], row["result"]
+    codes = {"success": (200,), "not_applicable": (200,),
+             "invalid_input": (400,), "error": (500, 503)}
+    if (not isinstance(status, str) or status not in codes or
+            (http_status is not None and http_status not in codes[status]) or
+            row["mode"] not in ("mock", "real") or
+            type(row["latency_ms"]) not in (int, float) or not row["latency_ms"] >= 0 or
+            not isinstance(row["raw_output"], (str, type(None)))):
+        raise ValueError("响应状态或元数据无效")
+    if task not in tuple(TASKS) and not (task is None and status == "invalid_input"):
+        raise ValueError("未知任务")
+    error = row["error"]
+    if status != "success":
+        if result is not None or not isinstance(error, dict) or not all(
+                isinstance(error.get(k), str) for k in ("code", "message")):
+            raise ValueError("异常响应格式错误")
+        return
+    if error is not None or not isinstance(result, dict):
+        raise ValueError("成功响应格式错误")
+    spec = CATALOG[task]
+    if task == "headline":
+        valid = (result.get("attribute") in tuple(spec["attributes"]) and
+                 result.get("value") in spec["labels"])
+    elif task == "sentiment":
+        valid = result.get("label") in spec["labels"]
+    else:
+        field, label, allowed, names = (
+            ("entities", "type", "entity_types", ("text",)) if task == "ner" else
+            ("triples", "relation", "relation_ids", ("head", "tail")))
+        items = result.get(field)
+        valid = isinstance(items, list) and all(
+            isinstance(item, dict) and item.get(label) in spec[allowed] and
+            all(isinstance(item.get(k), str) and item[k].strip() for k in names)
+            for item in items)
+    if not valid:
+        raise ValueError(f"{task} 结果不符合任务目录")
+
+
 def normalize(rows):
     if not isinstance(rows, list):
         raise ValueError("请提交响应对象组成的 JSON 数组")
     indexed = {}
     for row in rows:
-        if not isinstance(row, dict):
-            raise ValueError("每条响应必须是对象")
+        validate_response(row)
         task = row.get("task")
         if not isinstance(task, str) or task not in TASKS or task in indexed:
             raise ValueError("任务未知或重复")
-        if row.get("mode") not in ("mock", "real") or row.get("status") not in (
-                "success", "error", "invalid_input", "not_applicable"):
-            raise ValueError(f"{task} 的 mode 或 status 无效")
-        result = row.get("result")
-        if row["status"] == "success":
-            keys = dict(headline=["attribute", "value"], sentiment=["label"],
-                        ner=["entities"], finred=["triples"])[task]
-            if not isinstance(result, dict) or not all(k in result for k in keys):
-                raise ValueError(f"{task} 缺少结果字段")
-            if task in ("ner", "finred") and not isinstance(result[keys[0]], list):
-                raise ValueError(f"{task} 结果应为数组")
-        elif result is not None:
-            raise ValueError(f"{task} 非成功状态的 result 应为 null")
         indexed[task] = row
     return [indexed.get(t, dict(task=t, status="missing", result=None)) for t in TASKS]
 
