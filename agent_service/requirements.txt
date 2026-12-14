@@ -4,3 +4,6 @@ requests
 fastapi
 uvicorn
 pydantic>=2
+python-docx>=1.2
+pypdf>=5
+reportlab>=4

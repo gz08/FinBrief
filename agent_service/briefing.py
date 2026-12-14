@@ -78,7 +78,7 @@ def normalize(rows):
     return [indexed.get(t, dict(task=t, status="missing", result=None)) for t in TASKS]
 
 
-def synthesize(text, records):
+def synthesize(text, records, *, prompt=PROMPT, fields=("summary", "observation")):
     key = os.getenv("LLM_API_KEY") or os.getenv("DEEPSEEK_API_KEY")
     if not key:
         raise RuntimeError("请在项目 .env 中配置 LLM_API_KEY 后重启")
@@ -87,7 +87,7 @@ def synthesize(text, records):
         {k: r.get(k) for k in ("task", "mode", "status", "result")} for r in records]}
     payload = dict(model=os.getenv("LLM_MODEL", "deepseek-flash"),
                    response_format={"type": "json_object"}, stream=False,
-                   messages=[dict(role="system", content=PROMPT),
+                   messages=[dict(role="system", content=prompt),
                              dict(role="user", content=json.dumps(data, ensure_ascii=False))])
     try:
         response = requests.post(base + "/chat/completions", json=payload,
@@ -97,9 +97,9 @@ def synthesize(text, records):
         choice = response.json()["choices"][0]
         output = json.loads(choice["message"]["content"])
         if choice["finish_reason"] != "stop" or not all(
-                isinstance(output[k], str) and output[k].strip() for k in ("summary", "observation")):
+                isinstance(output[k], str) and output[k].strip() for k in fields):
             raise ValueError
-        return output["summary"], output["observation"]
+        return tuple(output[k] for k in fields)
     except requests.Timeout:
         raise RuntimeError("DeepSeek 请求超时") from None
     except (ValueError, KeyError, TypeError, IndexError):

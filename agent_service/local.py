@@ -1,4 +1,4 @@
-"""Single-user local Agent and read-only report page."""
+"""Single-user local Agent and document workspace."""
 import os
 import re
 from threading import Lock
@@ -11,7 +11,8 @@ from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel, ConfigDict
 
 from .briefing import TASKS, CATALOG, validate_response
-from .ui import build
+from fastapi.responses import RedirectResponse
+from .workspace import build_page
 
 BASE = os.environ["MODEL_API_BASE_URL"].rstrip("/")
 app = FastAPI(title="FinBrief Agent")
@@ -92,24 +93,14 @@ def analyze(article: Article):
         return latest
 
 
-def submit(text, title, attribute):
-    try:
-        rows = analyze(Article(text=text, headline=title, attribute=attribute))["results"]
-        return "已汇总 · " + " / ".join(TASKS[r["task"]] + " " + r["status"] for r in rows)
-    except HTTPException as exc:
-        return exc.detail
+@app.get("/")
+@app.get("/ui/")
+def home():
+    return RedirectResponse("/input/")
 
 
 def create_app():
-    with gr.Blocks(analytics_enabled=False) as form:
-        gr.Markdown("# FinBrief · 提交分析\n提交后在 [简报页面](/ui/) 查看结果。打开简报页会将原文和有效分析结果发送至 DeepSeek。")
-        text = gr.Textbox(label="英文原文（含标题）", lines=5)
-        title = gr.Textbox(label="黄金新闻标题（可选，原样摘自上文）")
-        attr = gr.Dropdown(list(CATALOG["headline"]["attributes"]), value="price_up", label="黄金标题属性")
-        button = gr.Button("调用真实模型", variant="primary")
-        button.click(submit, [text, title, attr], gr.Markdown())
-    gr.mount_gradio_app(app, form, path="/input")
-    return gr.mount_gradio_app(app, build(), path="/ui")
+    return gr.mount_gradio_app(app, build_page(call, health, lock, failure), path="/input")
 
 
 if __name__ == "__main__":
