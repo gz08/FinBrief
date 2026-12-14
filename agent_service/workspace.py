@@ -228,6 +228,13 @@ def _uploaded(value, root):
 def dispatch(req, upload_root, call, health, lock, failure, progress):
     """One queue for inspection, explicit generation, and read-only history."""
     action = req["action"]
+    if action in ("library", "remove_reports"):
+        removed = {}
+        if action == "remove_reports":
+            removed = req.get("versions")
+            cache.remove_reports(removed)
+        yield dict(kind="library", items=cache.library(), removed=list(removed))
+        return
     if action == "demo":
         yield dict(kind="report", doc=presentation.demo())
         return

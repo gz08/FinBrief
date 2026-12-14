@@ -329,3 +329,16 @@ html[data-finbrief=night] body,html[data-finbrief=night] .gradio-container{backg
  #icefin .network .company strong{font-size:13px!important;padding:4px}
 }
 @media(prefers-reduced-motion:reduce){#icefin .wire.on,#icefin .busy .feedback:before{animation:none}}
+#icefin .archive{max-width:1160px;margin:0 auto;padding:clamp(16px,3cqw,32px);border-radius:22px}
+#icefin .archivebar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#icefin .archive input[type=search]{flex:1 1 230px;padding:12px 16px;border-radius:12px;border:1px solid var(--tint);background:var(--frost);font:inherit;color:var(--ink)}
+#icefin .archive input[type=checkbox]{appearance:auto;width:17px;height:17px;accent-color:#2665b5;vertical-align:middle;cursor:pointer}
+#icefin .archive .neutral{padding:9px 14px;border-radius:12px;background:var(--active);color:var(--accent)}
+#icefin .archive .danger{color:#ab3141}
+#icefin[data-tone=night] .archive .danger{color:#ffadb7}
+#icefin .archive button:disabled{opacity:.45;cursor:default}
+#icefin .archive>.archivebar+ .archivebar{margin:20px 0 12px;justify-content:space-between;color:var(--mid)}
+#icefin .entry{display:grid;grid-template-columns:20px 1fr auto;align-items:center;gap:16px;border-top:1px solid var(--tint);padding:20px 0}
+#icefin .entry strong{font-size:16px;overflow-wrap:anywhere}
+#icefin .entry small{display:block;color:var(--mid);margin-top:6px;overflow-wrap:anywhere}
+@container desk (max-width:750px){#icefin .entry{grid-template-columns:20px 1fr}#icefin .entry .archivebar{grid-column:1/-1;gap:6px}}

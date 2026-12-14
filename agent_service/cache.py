@@ -52,6 +52,32 @@ def save(key, name, result, title, attr, *, snapshot=None):
                     Path(pdf).read_bytes(), Path(word).read_bytes()))
 
 
+def library():
+    if not DB.exists():
+        return []
+    items = []
+    with closing(connect()) as db:
+        for key,name,stamp,raw in db.execute(
+                "SELECT id,name,updated,data FROM articles ORDER BY updated DESC,rowid DESC"):
+            data = json.loads(raw)
+            doc = data.get("snapshot") or {}
+            items.append(dict(key=key, name=name, stamp=stamp, heading=doc.get("heading") or name,
+                              version=sha256(raw.encode()).hexdigest()))
+    return items
+
+
+def remove_reports(versions):
+    if not isinstance(versions, dict) or not versions or not DB.exists():
+        raise ValueError("请先选择报告")
+    with closing(connect()) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        for key, version in versions.items():
+            row = db.execute("SELECT data FROM articles WHERE id=?", (key,)).fetchone()
+            if not row or sha256(row[0].encode()).hexdigest() != version:
+                raise ValueError("记录已变化，本次未删除任何报告，请刷新历史记录")
+            db.execute("DELETE FROM articles WHERE id=?", (key,))
+
+
 def read(key):
     """Reading a report must not materialize its PDF or create a temp folder."""
     if not key or not DB.exists():
