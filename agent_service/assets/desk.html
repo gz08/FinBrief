@@ -1,0 +1,82 @@
+<div id="icefin" lang="zh-CN" data-tone="day" aria-label="FinBrief 冰银研究工作台">
+ <header class="navtop">
+  <div class="brand" role="img" aria-label="FinBrief Financial Intelligence"></div>
+  <nav aria-label="主菜单">
+   <button data-open="desk" aria-current="page">研究工作台</button>
+   <button data-open="recent">历史记录</button>
+   <button data-open="model">模型实验</button>
+  </nav>
+  <div class="tone" role="group" aria-label="界面明暗切换">
+   <button data-tonepick="day" aria-pressed="true">☀ 冰银</button>
+   <button data-tonepick="night" aria-pressed="false">☾ 深蓝</button>
+  </div>
+ </header>
+ <div class="env">
+  <div class="optics" aria-hidden="true"></div>
+  <div class="haze" aria-hidden="true"></div>
+  <div class="orbitkeys" role="group" aria-label="原文片段快速定位"></div>
+  <section class="mast">
+   <div class="tagline"><span></span>FINBRIEF <b>/</b> RESEARCH DESK</div>
+   <h1>读懂金融原文，<em>核对每条结论</em></h1>
+   <div class="smallline">英文文档　/　四维分析　/　中文研究简报</div>
+  </section>
+  <section class="welcome glass">
+   <div class="tabline">
+    <div class="track" role="group" aria-label="原文输入方式">
+     <button data-input="file" aria-pressed="true">上传文档</button>
+     <button data-input="text" aria-pressed="false">粘贴英文</button>
+    </div>
+    <button class="link" data-open="demo">打开离线示例 ↗</button>
+   </div>
+   <div class="compose">
+    <div class="material">
+     <input id="fb-file" type="file" accept=".pdf,.docx" hidden>
+     <button class="drop" type="button">
+      <span class="docstack" aria-hidden="true"><span>PDF</span></span>
+      <strong>拖入文档，或点击选择</strong>
+      <small>文字版 PDF 或 DOCX · 扫描件请先 OCR</small>
+     </button>
+     <label class="paste" hidden>英文金融原文
+      <textarea id="fb-text" rows="7" placeholder="粘贴英文标题、新闻或财报正文…"></textarea>
+     </label>
+     <div class="lenshead"><button class="link" data-open="fill">填入英文案例</button><button class="link" data-open="clear">清空材料</button></div>
+    </div>
+    <div class="settings">
+     <h2>生成中文研究简报</h2>
+     <p>逐段分析情绪、实体和关系，支持黄金标题属性判断。点击简报编号可核对英文原文。</p>
+     <details>
+      <summary>黄金标题与分析属性　·　可选</summary>
+      <label>标题须原样摘自正文<input id="fb-title" type="text" placeholder="留空时自动检测首行"></label>
+      <label>分析问题<select id="fb-attr"><!--ATTRIBUTES--></select></label>
+     </details>
+     <small>检查材料只在本地进行。确认分析后，原文将发往学校模型和 DeepSeek，多段综合可能产生多次费用。原文和报告保存在本机。</small>
+    </div>
+   </div>
+   <div class="feedback" role="status" aria-live="polite"></div>
+   <div class="actions"><button class="neutral back" hidden>返回简报</button><button class="neutral reopen" hidden>打开原报告</button><button class="primary submit" disabled>检查材料</button></div>
+  </section>
+  <div class="bench" hidden>
+   <aside class="sources glass">
+    <div class="cap">研究材料</div>
+    <div class="file"></div>
+    <div class="hair"></div>
+    <div class="micro">原文片段</div>
+    <div class="sourceitems"></div>
+    <button class="neutral change" data-open="import">更换材料</button>
+   </aside>
+   <section class="paper glass">
+    <div class="tabline">
+     <div class="track" role="group" aria-label="报告视图"><button data-tab="0">研究简报</button><button data-tab="1">四维分析</button><button data-tab="2">关系图谱</button></div>
+     <button class="primary" data-open="download">↓ 导出</button>
+    </div>
+    <div class="notice" role="status" hidden></div><div class="page" aria-live="polite"></div>
+   </section>
+   <aside class="glass lens">
+    <div class="lenshead"><div class="cap">证据溯源</div><div class="rail"><button data-move="-1" aria-label="上一个证据片段">‹</button><button data-move="1" aria-label="下一个证据片段">›</button></div></div>
+    <div class="proof" aria-live="polite"></div>
+   </aside>
+  </div>
+  <div class="endline"><div class="footstatus"><span class="dot"></span> 模型连接未检查</div><button data-open="record">查看处理记录 <span>↗</span></button></div>
+  <dialog class="popup glass" aria-labelledby="icefin-dialog"><div class="lenshead"><h2 id="icefin-dialog"></h2><button class="x" aria-label="关闭" data-close>×</button></div><div class="popcopy"></div></dialog>
+ </div>
+</div>

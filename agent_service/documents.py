@@ -57,8 +57,8 @@ def split(text, limit=1450):
         yield text
 
 
-def export(title, meta, sections):
-    folder = Path(tempfile.mkdtemp(prefix="finbrief-"))
+def export(title, meta, sections, *, folder=None):
+    folder = Path(folder or tempfile.mkdtemp(prefix="finbrief-"))
     pdf, word = folder / "FinBrief.pdf", folder / "FinBrief.docx"
     font = os.getenv("FINBRIEF_FONT", "C:/Windows/Fonts/msyh.ttc")
     if "BriefCN" not in pdfmetrics.getRegisteredFontNames():
@@ -66,7 +66,7 @@ def export(title, meta, sections):
     doc = Document()
     story = []
     def line(value, kind):
-        size, color = [(21,"142E46"), (10,"49657A"), (14,"006D69"), (11,"19354B")][kind]
+        size, color = [(21,"122941"), (10,"445E79"), (14,"1359AD"), (11,"213C57")][kind]
         p = doc.add_paragraph(style=["Title","Normal","Heading 2","Normal"][kind])
         p.paragraph_format.keep_with_next = kind in (0, 2)
         p.paragraph_format.line_spacing = 1.35

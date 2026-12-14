@@ -1,6 +1,10 @@
 # FinBrief
 
-FinBrief 是一个大语言模型课程项目。应用接收英文金融短文本，调用基于 Qwen3-8B 和 QLoRA Adapter 的专业模型提取结构化信息，再通过 DeepSeek 生成中文金融简报。
+FinBrief 是一个大语言模型课程项目。工作台接收英文金融原文、文字版 PDF 和 DOCX，调用基于 Qwen3-8B 和 QLoRA Adapter 的专业模型提取结构化信息，再通过 DeepSeek 生成可回查证据的中文金融简报。
+
+![冰银工作台 · 离线示例](docs/screenshots/report.jpg)
+
+[导入文档](docs/screenshots/welcome.jpg) · [四维分析](docs/screenshots/dark.jpg) · [关系图谱](docs/screenshots/graph.jpg) · [界面设计与验证](UI_REFERENCE_IMPLEMENTATION.md)
 
 | 任务 | 输出 |
 | --- | --- |
@@ -11,11 +15,19 @@ FinBrief 是一个大语言模型课程项目。应用接收英文金融短文�
 
 ## 快速开始
 
-在仓库根目录打开 PowerShell，安装依赖并创建本地配置。
+在仓库根目录打开 PowerShell，推荐 Python 3.12。只体验离线示例时运行前三行，然后打开[离线示例](http://127.0.0.1:18080/input/?demo=1)，无需密钥或学校 GPU。Windows 上安装依赖后也可双击 `Start-FinBrief.cmd`。
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r agent_service/requirements.txt
+.\.venv\Scripts\python.exe -m agent_service.local
+```
+
+## 连接真实模型
+
+停止离线预览服务，在仓库根目录创建配置。
+
+```powershell
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 notepad .env
 ```
@@ -39,11 +51,11 @@ Invoke-RestMethod 'http://127.0.0.1:18001/health'
 .\.venv\Scripts\python.exe -m agent_service.local
 ```
 
-1. 打开[分析输入页](http://127.0.0.1:18080/input/)，提交英文原文。情绪、实体和关系分析默认使用全文。
-2. 如需分析黄金标题，从原文原样摘录标题并选择属性。标题包含 `gold` 或匹配 `XAU` 时才执行该项，默认属性为 `price_up`；不适用时记录为 `not_applicable`。
-3. 打开[简报页](http://127.0.0.1:18080/ui/)查看四维结果和中文简报。页面每 10 秒读取一次汇总结果，有原文且至少一项成功时，页面会将原文和分析结果发送给配置的 LLM 生成简报。
+1. 在[研究工作台](http://127.0.0.1:18080/input/)上传文档或粘贴原文。可手动摘录含 gold 或 XAU 的黄金标题，留空时尝试识别首行。
+2. 点击“检查材料”在本地查重。命中缓存时可以直接打开原报告。继续生成或重新生成会向学校模型与 DeepSeek 发送材料，可能产生费用。
+3. 点击简报内 S1 等编号定位原文，在四维分析和关系图谱查看实体和有向关系。支持 PDF、Word、JSON 导出。旧地址 `/ui/` 自动跳转。
 
-当前一体化应用仅监听本机，内存中保留最近一次汇总结果，重启后清空。
+应用仅供本机单用户使用。工作台报告和原文保存在本机 SQLite，重启后仍可读取。独立的兼容接口 `/analyze` 与 `/result` 只保留最近一次接口汇总，重启清空。
 
 ## 接口与测试
 
@@ -59,5 +71,5 @@ Invoke-RestMethod 'http://127.0.0.1:18001/health'
 运行应用端离线测试：
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest agent_service.test_briefing
+.\.venv\Scripts\python.exe -m unittest discover -s agent_service -t . -v
 ```

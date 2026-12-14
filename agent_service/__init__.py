@@ -1,0 +1,1 @@
+"""FinBrief local application."""

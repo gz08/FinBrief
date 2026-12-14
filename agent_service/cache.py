@@ -39,15 +39,44 @@ def history():
                     "SELECT id,name,updated FROM articles ORDER BY updated DESC,rowid DESC")]
 
 
-def save(key, name, result, title, attr):
+def save(key, name, result, title, attr, *, snapshot=None):
     status, table, preview, report, pdf, word = result
     stamp = datetime.now().isoformat(sep=" ", timespec="seconds")
     data = dict(status=status, table=table, preview=preview, report=report,
                 title=title, attribute=attr, updated=stamp, source=name)
+    if snapshot is not None:
+        data.update(schema=2, snapshot=snapshot)
     with closing(connect()) as db, db:
         db.execute("INSERT OR REPLACE INTO articles VALUES (?,?,?,?,?,?)",
                    (key, name, stamp, json.dumps(data, ensure_ascii=False),
                     Path(pdf).read_bytes(), Path(word).read_bytes()))
+
+
+def read(key):
+    """Reading a report must not materialize its PDF or create a temp folder."""
+    if not key or not DB.exists():
+        return None
+    with closing(connect()) as db:
+        row = db.execute("SELECT data FROM articles WHERE id=?", (key,)).fetchone()
+    return json.loads(row[0]) if row else None
+
+
+def json_export(data):
+    details = {k: v for k, v in data.items() if k != "report"}
+    details["columns"] = ["原文位置与摘录", "分析维度", "状态", "模型结果"]
+    return json.dumps(details, ensure_ascii=False, indent=2)
+
+
+def download(key, kind):
+    if kind == "json":
+        data = read(key)
+        return json_export(data).encode("utf-8") if data else None
+    if kind not in ("pdf", "docx") or not DB.exists():
+        return None
+    with closing(connect()) as db:
+        query = "SELECT pdf FROM articles WHERE id=?" if kind == "pdf" else "SELECT word FROM articles WHERE id=?"
+        row = db.execute(query, (key,)).fetchone()
+    return row[0] if row else None
 
 
 def load(key):
@@ -62,7 +91,5 @@ def load(key):
     files = [folder / ("FinBrief."+ext) for ext in ("pdf","docx","json")]
     for file, blob in zip(files, row[1:]):
         file.write_bytes(blob)
-    details = {k:v for k,v in data.items() if k!="report"}
-    details["columns"] = ["原文位置与摘录","分析维度","状态","模型结果"]
-    files[2].write_text(json.dumps(details,ensure_ascii=False,indent=2), encoding="utf-8")
+    files[2].write_text(json_export(data), encoding="utf-8")
     return (data["updated"],data["table"],data["preview"],data["report"],*map(str,files))

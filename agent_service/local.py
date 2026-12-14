@@ -13,8 +13,10 @@ from pydantic import BaseModel, ConfigDict
 from .briefing import TASKS, CATALOG, validate_response
 from fastapi.responses import RedirectResponse
 from .workspace import build_page
+from . import cache, presentation
+from fastapi.staticfiles import StaticFiles
 
-BASE = os.environ["MODEL_API_BASE_URL"].rstrip("/")
+BASE = os.getenv("MODEL_API_BASE_URL", "http://127.0.0.1:18001").rstrip("/")
 app = FastAPI(title="FinBrief Agent")
 latest = None
 lock = Lock()
@@ -99,9 +101,29 @@ def home():
     return RedirectResponse("/input/")
 
 
+@app.get("/downloads/{key}/{kind}")
+def download(key: str, kind: str):
+    types = {"pdf": "application/pdf", "json": "application/json",
+             "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document"}
+    if kind not in types or not re.fullmatch(r"demo|[a-f0-9]{64}", key):
+        raise HTTPException(404, "找不到导出文件")
+    if key == "demo":
+        body = presentation.demo_download(kind)
+    else:
+        body = cache.download(key, kind)
+    if body is None:
+        raise HTTPException(404, "记录已失效，请刷新历史记录")
+    name = "FinBrief-demo" if key == "demo" else "FinBrief"
+    return Response(body, media_type=types[kind], headers={
+        "Content-Disposition": f'attachment; filename="{name}.{kind}"',
+        "Cache-Control": "no-store",
+    })
+
+
 def create_app():
+    app.mount("/finbrief-assets", StaticFiles(directory=presentation.ASSETS), name="finbrief-assets")
     return gr.mount_gradio_app(app, build_page(call, health, lock, failure), path="/input")
 
 
 if __name__ == "__main__":
-    uvicorn.run(create_app(), host="127.0.0.1", port=urlsplit(os.environ["AGENT_RESULT_URL"]).port or 18080)
+    uvicorn.run(create_app(), host="127.0.0.1", port=urlsplit(os.getenv("AGENT_RESULT_URL", "")).port or 18080)
