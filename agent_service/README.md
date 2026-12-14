@@ -2,9 +2,11 @@
 
 ## 本地一体化启动
 
-在项目根目录安装 agent_service/requirements.txt 并配置 .env 后运行 python -m agent_service.local。打开 AGENT_RESULT_URL 对应端口的 /input/ 页面，在同一页提交、核对及下载。旧 /ui/ 地址自动跳转。
+在项目根目录安装 agent_service/requirements.txt 后运行 `python -m agent_service.local`。工作台使用 Gradio 6.33 及以上的 6.x 版本。打开 AGENT_RESULT_URL 对应端口的 /input/ 页面，在同一页提交、核对及下载。旧 /ui/ 地址自动跳转。离线示例位于 [/input/?demo=1](http://127.0.0.1:18080/input/?demo=1)，无需密钥。使用真实推理前先配置 .env 并重启服务。
 
-支持英文文字版 PDF、Word .docx 正文与表格或粘贴文本。图像和扫描件请先 OCR。PDF 按页提取，长段优先在段落和句末切分，每段最多 1450 字符。服务提示超长时继续二分。黄金标题默认检查首行，情绪、实体和关系逐片段处理。DeepSeek 分批综合后输出一份中文报告。原文与结果会发往外部服务，请确认授权和费用。下载文件位于临时目录。PDF 默认使用 Windows 微软雅黑，其他环境通过 FINBRIEF_FONT 指定中文 TrueType 字体。
+本机单用户使用，勿公开端口。检查材料不调用模型。成功的原文、任务响应、简报与文档保存在 Windows 的 `%LOCALAPPDATA%\FinBrief\articles.sqlite3`，按规范化正文保留一个版本。上传文件可能留在 Gradio 临时目录。JSON 下载包含原文和任务明细。历史打开和导出不重复调用模型。
+
+支持英文文字版 PDF、Word .docx 正文与表格或粘贴文本。图像和扫描件请先 OCR。PDF 按页提取，长段优先在段落和句末切分，每段最多 1450 字符。服务提示超长时继续二分。黄金标题默认检查首行，情绪、实体和关系逐片段处理。DeepSeek 分批综合后输出一份中文报告。原文与结果会发往外部服务，请确认授权和费用。PDF 默认使用 Windows 微软雅黑，其他环境通过 FINBRIEF_FONT 指定中文 TrueType 字体。
 
 结构参考 [BIS 季报](https://www.bis.org/publications/markets-caught-cross-currents) 的市场变化与驱动因素，以及 [IMF 全球金融稳定报告](https://www.imf.org/en/Publications/GFSR/Issues/2025/04/22/global-financial-stability-report-april-2025) 的数据时点与风险分析。上述文章不作为用户简报的事实来源。
 
