@@ -18,3 +18,56 @@ body :focus-visible{outline:2px solid #428bff;outline-offset:3px}
 body.still::before,.still *{animation:none!important;transition:none!important}
 @media(max-width:700px){body header{min-height:125px}body .panel{backdrop-filter:none}body .actions{flex-wrap:wrap}body .metrics svg{width:30px}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+/* Research views share a continuous instrument surface. */
+html[data-fin-view] body{
+ --ink:var(--surface-ink);--mut:var(--surface-muted);--line:var(--surface-line);
+ --blue:var(--surface-link);--soft:var(--surface-input);
+ background:var(--sky) top center/100% 500px no-repeat,var(--base-surface)
+}
+body main{width:min(92%,1456px)}
+body:before{inset:-72px 0 auto 18%;height:310px;width:auto;background:var(--horizon);filter:blur(16px);animation:finDrift 18s ease-in-out infinite alternate}
+body canvas{opacity:.68;mask-image:linear-gradient(to bottom,#000 20%,transparent 86%);height:255px}
+body.dark canvas{opacity:.47}
+body .panel,body.dark .panel,body dialog,body.dark dialog{
+ background:var(--panel-surface);border:1px solid var(--panel-border);
+ box-shadow:var(--panel-shadow);border-radius:16px;position:relative
+}
+body dialog,body.dark dialog{position:fixed;backdrop-filter:blur(26px)}
+.panel:before{content:'';position:absolute;inset:0 6% auto;height:1px;pointer-events:none;background:var(--panel-reflection)}
+body .label{letter-spacing:.14em;color:var(--mut);font-weight:550}
+body .primary{border:0;border-radius:10px;background:var(--action);box-shadow:var(--action-shadow);color:var(--action-text);font-weight:550}
+body .primary:hover{filter:brightness(1.055)}
+body .actions select,body .outline,body main select{border:1px solid var(--line);font-size:13px;border-radius:9px}
+body .metrics{padding:18px 0}
+body .metrics strong{font-size:33px;letter-spacing:-.03em}
+body .metrics button{color:var(--mut);font-weight:510}
+body .metrics button strong{color:var(--ink)}
+body .metrics button:hover{background:var(--surface-selection)}
+body .metrics svg{box-shadow:none;background:var(--surface-selection);border:1px solid var(--line);border-radius:11px}
+body .grid{gap:16px;margin:16px 0}
+body h2{font-size:18px;font-weight:580}
+body .map{background-size:18px 18px}
+body .node,body .node:hover{
+ color:var(--ink);border:1px solid var(--light-edge);border-radius:14px;
+ background:linear-gradient(125deg,var(--surface-input),var(--surface-selection)),var(--base-surface);
+ box-shadow:0 0 0 5px var(--surface-selection),inset 0 1px var(--light-edge),0 8px 26px -14px #4176e87d;
+}
+body:not(.dark) .node{
+ border-color:#96b6e3;background:linear-gradient(155deg,#fff,#dfecff);
+ box-shadow:inset 0 1px #fff,0 0 0 5px #5d8dcc12,0 8px 18px -10px #3476c857
+}
+body.dark .node{background:linear-gradient(120deg,#1d324e,#101929 68%);border-color:#6a99d582}
+body .node:hover,body .edge:hover{border-color:var(--blue)}
+body .node small{color:var(--blue)}
+body .edge{background:var(--surface-selection);border-color:var(--line);box-shadow:none}
+body .edge small{font-size:11.5px}
+body .edge span{font-weight:540}
+body .ring>div{width:80%;height:80%;background:var(--surface-input)}
+body .ring{box-shadow:0 0 24px var(--surface-selection)}
+body .wire{stroke:#6488bd}
+body .trace{stroke:var(--blue);stroke-width:1.75}
+body .record:hover,body .mood:hover{background:var(--surface-selection)}
+body .record{line-height:1.55}
+body .panel button{transition:transform .28s var(--spring),background-color .2s,border-color .2s}
+@media(max-width:700px){body main{width:94%}body .grid{gap:12px;margin:12px 0}body .metrics svg{padding:5px}body h2{font-size:16px}body .record{font-size:12px}body .node{font-size:13px}}

@@ -2,12 +2,22 @@
 
 ## 四页导航与数据口径
 
-[工作台](docs/screenshots/welcome.jpg) · [跨文档概览](docs/screenshots/overview.jpg) · [黄金市场](docs/screenshots/markets.jpg) · [简报溯源](docs/screenshots/report.jpg) · [关系图谱](docs/screenshots/graph.jpg) · [深蓝分析](docs/screenshots/dark.jpg)
+| 页面 | 冰银 | 深蓝 |
+| --- | --- | --- |
+| 研究工作台 | [上传与分析](docs/screenshots/welcome.jpg) | [上传与分析](docs/screenshots/workspace-night.jpg) |
+| 研究概览 | [跨文档汇总](docs/screenshots/overview.jpg) | [跨文档汇总](docs/screenshots/overview-night.jpg) |
+| 市场概览 | [黄金与新闻](docs/screenshots/markets-silver.jpg) | [黄金与新闻](docs/screenshots/markets.jpg) |
+| 历史记录 | [报告库](docs/screenshots/history-day.jpg) | [报告库](docs/screenshots/history-night.jpg) |
+
+[简报溯源](docs/screenshots/report.jpg) · [关系图谱](docs/screenshots/graph.jpg) · [四维分析](docs/screenshots/dark.jpg)
+
+四页共用 [lightfield.css](agent_service/assets/lightfield.css) 定义的底色、边框、背景光与主按钮。Logo 和本地字体文件沿用原版。截图中的研究结果来自离线示例，新闻和报价仅反映截图时的来源数据。
 
 - 研究工作台是默认入口。保留现有上传、四维分析、引用、处理记录、导出和历史操作。中英文只切换界面，原文和生成的报告保持原语言。
 - 研究概览使用已有历史列表与本机 JSON 下载接口。按片段顺序拼接原文并合并空白字符，相同文本保留最后导入的版本。实体按原名合并，关系按主体、关系、客体合并。D 表示当前文档编号，S 沿用原报告片段号。情绪按片段的第一个成功有效标签计数。没有可用报告时单独显示离线示例。手动导入只保留在当前页面内存中。
-- 市场概览默认读取随项目提供的 2026-12-16 快照。点击刷新才会向波兰央行请求[黄金克价](https://api.nbp.pl/api/cenyzlota/last/93/?format=json)与[美元汇率](https://api.nbp.pl/api/exchangerates/rates/a/usd/last/93/?format=json)，只使用日期相同的报价。每金衡盎司美元参考价等于 PLN/g × 31.1034768 ÷ PLN/USD。区间按报价条数计算，折线与新闻编号按报价日关联，不能推断因果。刷新仅影响当前页面，失败保留已有数据。
-- 文章是[世界黄金协会](https://www.gold.org/goldhub/gold-focus)的六篇选编，日期截至 2026-12-14。预先整理的双语解读可转入工作台，须用户自行确认才提交分析。外部行情请求不包含文档或报告。
+- 市场概览默认读取随项目提供的 2026-12-16 快照。打开页面、定时更新或点击刷新时向波兰央行请求[黄金克价](https://api.nbp.pl/api/cenyzlota/last/93/?format=json)与[美元汇率](https://api.nbp.pl/api/exchangerates/rates/a/usd/last/93/?format=json)，只使用日期相同的报价。每金衡盎司美元参考价等于 PLN/g × 31.1034768 ÷ PLN/USD。区间按报价条数计算，折线与新闻编号按报价日关联，不能推断因果。刷新仅影响当前页面，失败保留已有数据。
+- 市场动态通过本机 `GET /market/headlines` 聚合 [FXStreet](https://www.fxstreet.com/rss/news) 快讯与 [Gold-Eagle](https://www.gold-eagle.com/rss.xml) 评论，按英文标题中的 Gold 或 XAU 筛选。新闻源固定，文章自动更新。按链接去重，内存缓存每源最多 80 条，重启清空。只有可匹配的 UTC 日期显示在图上。点击同一日期的菱形可轮换该日文章。RSS 内容可能有延迟，标题及摘录不代表全文。
+- 送至工作台仅填入标题与短摘录，用户确认分析后才调用原有模型服务。当前会话中，原文完全匹配且成功的真实分析会把第一段简报回填到对应报道。行情、RSS 请求不包含用户文档。
 - 历史记录仍使用原有本地缓存。旧记录缺少结构化证据时可在历史中阅读，不计入汇总。
 
 视觉参考来自 [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) 中的 Apple、Linear、Stripe、OpenAI 四份社区分析。沿用 FinBrief 既有图标和字体。主要层次由留白、细边框、等宽数字和局部背景光区分，系统减少动态效果偏好和暂停按钮可关闭装饰动画。
@@ -28,7 +38,7 @@
 
 ## 验证范围
 
-本机通过 18 项离线单元测试。Edge 检查了示例、视图与主题切换、关系选中和英文高亮、下载，以及 320、390、768、1024、1366、1920 像素宽度下的报告布局。隔离服务检查了 PDF 和 DOCX 上传、文本生成、缓存命中、历史搜索与重开、批量删除和综合超时。学校模型与 DeepSeek 的真实推理、费用和延迟尚未验证。
+本机通过 20 项离线单元测试。Edge 检查了示例、视图与主题切换、关系选中和英文高亮、下载，以及 320、390、768、1024、1366、1920 像素宽度下的报告布局。隔离服务检查了 PDF 和 DOCX 上传、文本生成、缓存命中、历史搜索与重开、批量删除和综合超时。学校模型与 DeepSeek 的真实推理、费用和延迟尚未验证。
 
 ## 参考清单
 

@@ -45,6 +45,8 @@ function surface(a,dx,dy,mobile){
  -z*(.238+.106*cos(u*9-a*.69)+.064*sin(15*u-3*z+a*.7))+.04*sin(z*5+u*5-a*.55)*z;
  return plot(x,y)
  }
+ ctx.save();
+ ctx.globalAlpha=night ? .48 : .73;
  // Translucent foils follow the same contour as the tenor curve.
  for(let j=2;j>=0;j--){
  const rim=[],base=[],gleam=.65+.13*sin(.68*a+j);
@@ -67,12 +69,16 @@ function surface(a,dx,dy,mobile){
  if(prev.length){
  let p=new Path2D();for(const v of row.concat(prev.slice().reverse()))p.lineTo(...v);p.closePath();ctx.fillStyle=grad(W*.48,0,W,0,[[0,'#97ccff46'],[.29,'#448ef186'],[.54,'#d7ecff99'],[.81,'#2d7fe7ae'],[1,'#9bceff77']]);ctx.fill(p);
  }
- stroke(row,j%6?'#ffffffb0':'#3477cc91',j%6?.65:1.05);prev.splice(0,prev.length,...row);
+ stroke(row,j%6?'#ffffff99':'#577dd691',j%6?.65:1.05);prev.splice(0,prev.length,...row);
  }
  for(let i=0;i<=40;i++)stroke(Array.from({length:37},(_,j)=>loc(i/40,j/36)),i%5?'#4086df24':'#327fe66e',.8);
  const under=new Path2D();for(const p of prev)under.lineTo(...p);under.lineTo(W*.98,H*.89);under.lineTo(start*W,H*.89);under.closePath();
  ctx.fillStyle=grad(0,H*.35,0,H*.88,[[0,'#1b7eff78'],[1,'#61bfff00']]);ctx.fill(under);
- ctx.save();ctx.shadowBlur=12;ctx.shadowColor='#087bff';stroke(prev,'#ffffff',5);ctx.restore();stroke(prev,night?'#87cbff':'#1768e6',2.4);
+ ctx.save();ctx.shadowBlur=12;ctx.shadowColor='#087bff';stroke(prev,'#ffffff',3);ctx.restore();stroke(prev,night?'#ace4ff':'#1354cd',1.8);
+ ctx.restore();
+ const glint=.53+.34*(1+sin(a*.72))/2;
+ const filament=grad(W*.46,0,W,0,[[0,'#5789ff00'],[glint-.2,'#8acfff45'],[glint,'#f3ffff'],[1,'#93aaff33']]);
+ stroke(prev,filament,1.3);
  const ticks=mobile?['1M','1Y','10Y','30Y']:['1M','3M','6M','1Y','2Y','5Y','10Y','30Y'];
  ctx.font='550 '+(mobile?10:12)+'px FinSans';ctx.textAlign='center';ctx.fillStyle=ink;
  ticks.forEach((label,i)=>{const [x,y]=loc(i/(ticks.length-1),0),b=H*.922;stroke([[x,y],[x,b-14]],'#498ad179');dot(x,y,i===(mobile?focus:focus*2)?6:3.7,'#fff','#256ae4');ctx.fillStyle=ink;ctx.save();ctx.translate(x,b);if(mobile)ctx.scale(.606,1.887);ctx.fillText(label,0,0);ctx.restore()});
@@ -94,7 +100,7 @@ function draw(){
 }
 function start(){if(visible&&!frame&&!paused&&!document.hidden)frame=requestAnimationFrame(loop)}
 function loop(now){frame=0;if(!visible||paused||document.hidden)return;
- if(now-last>22){time+=speed*($('.bench').hidden?1:.2)*Math.min(.06,(now-last)/1000);last=now;px+=(mx-px)*.09;py+=(my-py)*.09;draw()}start()}
+ if(now-last>30){time+=speed*($('.bench').hidden?1:.2)*Math.min(.06,(now-last)/1000);last=now;px+=(mx-px)*.09;py+=(my-py)*.09;draw()}start()}
 
 const observer=new IntersectionObserver(([entry])=>{
  visible=entry.isIntersecting;if(visible)start();

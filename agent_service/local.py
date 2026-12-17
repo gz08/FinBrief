@@ -101,6 +101,12 @@ def home():
     return RedirectResponse("/input/")
 
 
+@app.get("/market/headlines")
+def market_headlines():
+    from .market_news import headlines
+    return headlines()
+
+
 @app.get("/downloads/{key}/{kind}")
 def download(key: str, kind: str):
     types = {"pdf": "application/pdf", "json": "application/json",

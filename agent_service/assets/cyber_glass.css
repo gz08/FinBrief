@@ -1,3 +1,4 @@
+@import url("/finbrief-assets/lightfield.css");
 #icefin{--logo:url(./FinBrief_Logo_Approved.png);--font:Inter,"Segoe UI","Noto Sans SC","Microsoft YaHei",sans-serif;--title:"Noto Serif SC","Source Han Serif SC","Songti SC",STSong,SimSun,serif;--num:"IBM Plex Mono",Consolas,monospace;--weight:660;--glassblur:17px;--pattern:1;--ink:#122941;--body:#213c57;--mid:#445e79;--accent:#1359ad;--light:#f9fdff;--tint:#15467a20;--active:#feffffbf;--rim:#ffffffdd;--fill:#f3faff52;--frost:#fcfeff9e;--floor:#d4e6f6;--shadow:#20456f25;--cast:#26578d18;--chip:#2d6fc015;--hi:#afdbff94;--reading:15px;position:relative;isolation:isolate;overflow:hidden;container:desk / inline-size;border-radius:17px;color:var(--ink);font:400 14px/1.6 var(--font);box-shadow:inset 0 0 0 1px #234c7817;background:var(--floor);text-align:left;color-scheme:light}
 #icefin[data-tone="night"]{--ink:#eff7ff;--body:#d5e8fa;--mid:#acbfd9;--accent:#a1d3ff;--light:#edf6ff;--tint:#b1d1f82b;--active:#7eb0ea3b;--rim:#b3daff57;--fill:#10244161;--frost:#081a31a8;--floor:#051024;--shadow:#010a1e70;--cast:#02091c73;--chip:#589ded30;--hi:#2869ad8a;color-scheme:dark}
 #icefin *{box-sizing:border-box;min-width:0}
@@ -594,3 +595,110 @@ html[data-finbrief=night] body,html[data-finbrief=night] .gradio-container{backg
  #icefin[lang=en] .navtop nav button{font-size:10px}
 }
 @media(prefers-reduced-motion:reduce){#icefin *,#icefin *:before,#icefin *:after{animation:none!important;transition:none!important}}
+
+/* Match the market terminal without changing the report's reading order. */
+#icefin[data-tone]{
+ --ink:var(--surface-ink);--mid:var(--surface-muted);--accent:var(--surface-link);
+ --tint:var(--surface-line);--rim:var(--panel-border);--frost:var(--surface-input);
+ --glassblur:14px;--weight:590;--body:#273953;--active:#fff;
+ font-variation-settings:"ROND" 35;
+}
+#icefin[data-tone=night]{--body:#d4deef;--active:#28364c;--chip:#8fc0ff16}
+#icefin[data-tone] .navtop{
+ background:linear-gradient(112deg,#06101f,#101d32 71%,#0d1629);
+ border-bottom:1px solid #afccff35;box-shadow:none;
+}
+#icefin[data-tone=night] .navtop{background:linear-gradient(110deg,#060a11,#0c1421 68%,#101627)}
+#icefin .navtop nav button{letter-spacing:0;font-weight:510}
+#icefin nav button[aria-current]:after{height:1px;box-shadow:0 -3px 12px #9accff85}
+#icefin .prefs :is(.langs,.tone):before{transition-timing-function:var(--spring)}
+#icefin[data-tone] .env{
+ background:var(--sky) top center/100% 510px no-repeat,var(--base-surface);
+ padding-inline:max(4%,calc(50% - 728px));
+}
+#icefin[data-tone] .env .haze{background:none;opacity:1}
+#icefin[data-tone] .env .haze:before{
+ inset:-75px 0 auto 15%;height:330px;
+ background:var(--horizon);filter:blur(16px);
+ animation:finDrift 17s ease-in-out alternate infinite;
+}
+#icefin[data-tone] .env .haze:after{opacity:.33;height:390px;filter:none;animation:none}
+#icefin .env:after{display:none}
+#icefin .env:before{z-index:-1;opacity:.045}
+#icefin .mast .surface{
+ mask-image:linear-gradient(to left,transparent,#000 4% 96%,transparent),linear-gradient(#000 61%,transparent 93%);
+ mask-composite:intersect;
+}
+#icefin .env .tagline{font-size:11px;font-weight:570;letter-spacing:.15em;color:var(--mid)}
+#icefin .tagline span{background:var(--accent);height:1px}
+#icefin .env .smallline{color:var(--mid);font-weight:450}
+#icefin[data-tone] .env:has(.welcome:not([hidden])) h1 em{
+ background:linear-gradient(105deg,#1753af,#265ec2 60%,#4454a3);
+ background-clip:text;color:transparent;
+}
+#icefin[data-tone=night] .env:has(.welcome:not([hidden])) h1 em{
+ background:linear-gradient(110deg,#93baff,#b6e4ff 53%,#c4bfff);
+ background-clip:text;
+}
+#icefin .env .glass{
+ background:var(--panel-surface);border:1px solid var(--panel-border);
+ box-shadow:var(--panel-shadow);border-radius:17px;
+}
+#icefin .env .glass:before{
+ content:"";position:absolute;inset:0 6% auto;height:1px;pointer-events:none;
+ background:var(--panel-reflection);box-shadow:0 0 15px var(--light-edge);
+}
+#icefin[data-tone] .welcome{--glint:#5597fa0f}
+#icefin .env .welcome:after{background:radial-gradient(380px circle at var(--x,78%) var(--y,10%),var(--glint),transparent 82%)}
+#icefin .env .welcome:before{
+ background:radial-gradient(165px 2px at var(--x,50%) 0,#eafaff,transparent),var(--panel-reflection)
+}
+#icefin .env .drop{
+ background:radial-gradient(ellipse at 50% 63%,var(--surface-selection),transparent 65%),linear-gradient(150deg,var(--surface-input),transparent);
+ border:1px dashed #7a9bc278;border-radius:13px;
+}
+#icefin .env .drop:is(:hover,:focus-visible,.hover){
+ border-color:var(--accent);background-color:var(--surface-selection);box-shadow:inset 0 0 36px var(--surface-selection);
+}
+#icefin .folio{transition:transform .35s var(--spring)}
+#icefin .drop:hover .folio{transform:translateY(-4px)}
+#icefin .env .track{border:1px solid var(--tint);background:var(--surface-input);border-radius:11px;padding:3px;box-shadow:none}
+#icefin .env .track button{border-radius:8px;font-size:14px;min-height:34px}
+#icefin .env .track button[aria-pressed=true]{background:var(--active);box-shadow:0 1px 3px #081e4421,inset 0 0 0 1px var(--tint);color:var(--ink)}
+#icefin .settings h2{letter-spacing:-.03em;font-weight:600}
+#icefin .tasks svg{stroke-width:1.55;transition:transform .33s var(--spring)}
+#icefin .tasks button{font-weight:510}
+#icefin .env .primary{background:var(--action);color:var(--action-text);box-shadow:var(--action-shadow);border-radius:10px;font-weight:560}
+#icefin .env button:not(:disabled):active{transform:scale(.975)}
+#icefin .env .archive{max-width:none;padding:clamp(16px,2.1vw,32px)}
+#icefin .archive .neutral,#icefin .archive input[type=search]{
+ border:1px solid var(--tint);border-radius:9px;box-shadow:none;background:var(--surface-input);color:var(--ink)
+}
+#icefin .archive .neutral:not(:disabled):hover{background:var(--surface-selection);border-color:var(--accent);color:var(--accent)}
+#icefin .archive .neutral.danger:not(:disabled){color:#ae324d}
+#icefin[data-tone=night] .archive .neutral.danger:not(:disabled){color:#ff95ad}
+#icefin .archive .archivebar label{display:flex;align-items:center;gap:8px;margin:0;font-size:13px;font-weight:470}
+#icefin .archive .archivebar input[type=checkbox]{margin:0;flex:none}
+#icefin .archive .archivebar .total{color:var(--mid);font-size:13px}
+#icefin .entry{padding:18px 10px;transition:background .22s}
+#icefin .entry:is(:hover,:focus-within,:has(input:checked)){background:var(--surface-selection)}
+#icefin .entry:has(input:checked){box-shadow:inset 2px 0 var(--accent)}
+#icefin .entry strong{font-weight:570}
+#icefin .entries .emptyArchive{display:grid;place-items:center;gap:10px;min-height:245px;align-content:center;border-top:1px solid var(--tint);color:var(--mid)}
+#icefin .emptyArchive svg{color:var(--accent);stroke-width:1.3}
+#icefin .emptyArchive p{margin:0;color:var(--body)}
+#icefin .env:has(.archive:not([hidden])) .surface{opacity:.56}
+@media(min-width:961px){
+ #icefin .env:has(.archive:not([hidden])) .mast{min-height:178px}
+ #icefin .env:has(.archive:not([hidden])) h1{font-size:34px}
+ #icefin .mast h1{font-size:clamp(29px,2.8vw,44px);font-weight:620}
+ #icefin .smallline{font-size:16px}
+}
+@media(max-width:700px){
+ #icefin[data-tone] .env{padding-inline:12px}
+ #icefin .env .track button{font-size:12px}
+ #icefin .env .entry{padding-inline:0;gap:9px}
+ #icefin .env .entry .neutral{padding:7px 10px;font-size:12px}
+ #icefin .archive .archivebar{gap:8px}
+}
+#icefin.still .env .haze:before{animation:none}

@@ -51,7 +51,7 @@ Invoke-RestMethod 'http://127.0.0.1:18001/health'
 .\.venv\Scripts\python.exe -m agent_service.local
 ```
 
-本地界面提供[研究工作台](http://127.0.0.1:18080/input/)、[跨文档研究概览](http://127.0.0.1:18080/input/#overview)、[黄金市场概览](http://127.0.0.1:18080/input/#markets)和[历史记录](http://127.0.0.1:18080/input/#history)。黄金日价默认使用带日期的快照，手动刷新访问波兰央行。新闻为固定选编。[查看统计口径与界面截图](UI_REFERENCE_IMPLEMENTATION.md)。
+本地界面提供[研究工作台](http://127.0.0.1:18080/input/)、[跨文档研究概览](http://127.0.0.1:18080/input/#overview)、[黄金市场概览](http://127.0.0.1:18080/input/#markets)和[历史记录](http://127.0.0.1:18080/input/#history)。打开市场页时，浏览器从波兰央行更新日价，本机服务读取 FXStreet 和 Gold-Eagle 的公开 RSS。页面可见时每 15 分钟检查更新，失败时保留已获取的数据。[查看统计口径与界面截图](UI_REFERENCE_IMPLEMENTATION.md)。
 
 1. 在[研究工作台](http://127.0.0.1:18080/input/)上传文档或粘贴原文。可手动摘录含 gold 或 XAU 的黄金标题，留空时尝试识别首行。
 2. 点击“检查材料”在本地查重。命中缓存时可以直接打开原报告。继续生成或重新生成会向学校模型与 DeepSeek 发送材料，可能产生费用。

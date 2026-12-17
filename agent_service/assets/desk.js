@@ -41,7 +41,12 @@ function theme(t) {
   try {localStorage.setItem('finbrief.color',t);} catch {}
 }
 
-try {theme(localStorage.getItem('finbrief.color')==='night'?'night':'day');} catch {theme('day');}
+if(new URLSearchParams(location.search).get('appearance')==='night'){
+  root.dataset.tone=document.documentElement.dataset.finbrief='night';
+  all('[data-tonepick]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tonepick==='night')));
+}else{
+  try {theme(localStorage.getItem('finbrief.color')==='night'?'night':'day');} catch {theme('day');}
+}
 
 function popup(name,html) {
   $('#icefin-dialog').textContent=name;
@@ -67,6 +72,7 @@ function controls() {
 function invalidate() {inspection=null;message('');controls();}
 function changeMode(next) {
   $('.folio text').textContent='PDF';$('.folio').classList.remove('word');
+  linkedArticle=null;
   mode=next;file=null;docInput.value='';txt.value='';title.value='';attr.value='price_up';
   all('[data-input]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.input===mode)));
   $('.drop').hidden=mode!=='file';$('.paste').hidden=mode!=='text';
@@ -137,15 +143,17 @@ function requestReports(){
   pendingOverview=true;
   send('library');
 }
-function transferNote(text){
+let linkedArticle=null;
+function transferNote(text,url){
   if(busy)return;
   if((file||txt.value.trim()) && !confirm(english?'Replace the current input?':'替换当前工作台材料？'))return;
   showPanel('');
   inputView();
   changeMode('text');
   txt.value=text;
+  linkedArticle={text,url};
   controls();
-  message(english?'Prepared commentary, not the original article. Verify before analysis.':'已填入英文解读，非新闻原文。请核对后再分析。');
+  message(english?'RSS headline and excerpt only. Verify the source before analysis.':'已填入 RSS 标题与短摘录，未提交分析。请核对来源后再确认。');
 }
 new MutationObserver(syncPanel).observe(root,{attributes:true,attributeFilter:['class','data-tone','lang']});
 syncPanel();
@@ -179,7 +187,12 @@ function filterReports(){
     '<div><strong>'+esc(r.heading)+'</strong><small>'+esc(r.stamp)+'　'+esc(r.name)+'</small></div>'+
     '<div class="archivebar">'+button('data-key="'+esc(r.key)+'"',ui('在线浏览'),'neutral')+
     button('data-get="'+i+'"',ui('下载'),'neutral')+button('data-remove="'+i+'"',ui('删除'),'neutral danger')+'</div></div>'
-  ).join('')||'<p>'+(library.length?ui('未找到匹配的报告，请更换关键词。'):ui('还没有保存的报告。'))+'</p>';
+  ).join('')||'<div class="emptyArchive">'+
+    '<svg width="64" height="58" viewBox="0 0 64 58" fill="none" stroke="currentColor" aria-hidden="true">'+
+    '<path d="M7 39 32 27 57 39 32 51Z" opacity=".3"/><path d="M7 31 32 19 57 31 32 43Z" opacity=".6"/>'+
+    '<path d="M7 23 32 11 57 23 32 35Z" fill="var(--surface-input)"/><path d="m23 24 6-3 5 1 7-4"/></svg>'+
+    '<p role="status">'+(library.length?ui('未找到匹配的报告，请更换关键词。'):ui('还没有保存的报告。'))+'</p>'+
+    (library.length?button('data-reset-search',ui('清空搜索'),'link'):button('data-open="import"',ui('新建研究')+' →','link'))+'</div>';
   selection();
 }
 searchBox.addEventListener('input',filterReports);
@@ -271,6 +284,11 @@ watch('value',()=>{
     ix=doc.demo?1:0;filter='';selected=null;mainEntity='';graphPage=0;
     if(!doc.demo && !cached)inspection=null;
     prepare();
+    if(linkedArticle && !doc.demo && !doc.errors && doc.sections?.length &&
+       rows.some(r=>r.mode==='real' && r.status==='success') &&
+       segments.map(s=>s.text).join(' ').replace(/\s+/g,' ').trim()===linkedArticle.text.replace(/\s+/g,' ').trim()){
+      views.markets?.contentWindow?.receiveBrief?.(linkedArticle.url,doc.sections[0][1]);
+    }
     if(doc.demo&&new URLSearchParams(location.search).get('view')==='graph'&&edges.length){
       tab=2;selected=edges[0];ix=selected.refs[0];
     }
@@ -543,6 +561,12 @@ root.addEventListener('click',async e=>{
   }
   if(!b)return;
   const d=b.dataset;
+  if (d.resetSearch!=null) {
+    searchBox.value='';
+    filterReports();
+    searchBox.focus();
+    return;
+  }
   if (d.panel) return showPanel(d.panel);
   if (b.matches('.pauseFlow')) return $('.freeze').click();
   if (d.lang) {
