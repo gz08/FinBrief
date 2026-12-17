@@ -300,7 +300,7 @@ def build_page(call, health, lock, failure):
     with gr.Blocks(title="FinBrief · 金融研究工作台", analytics_enabled=False) as page:
         desk = gr.HTML(value="", html_template=shell, elem_id="finbrief-ui",
                        head='<link rel="stylesheet" href="/finbrief-assets/cyber_glass.css">',
-                       js_on_load=asset("optics.js")+"\n"+asset("desk.js"),
+                       js_on_load="\n".join(asset(name) for name in ("optics.js", "locale.js", "desk.js")),
                        apply_default_css=False, autoscroll=False, show_label=False)
 
         def run(evt: gr.EventData, progress=gr.Progress()):

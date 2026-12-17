@@ -30,7 +30,9 @@ const rel = {
 let mode='file', file=null, inspection=null, busy=false, request=0, doc=null, tab=0, ix=0;
 let selected=null, filter='', mainEntity='', warning='', cached=false;
 let rows=[], edges=[], entities=[], segments=[], index=new Map();
-drawOptics($);
+const relationLabel = code => english ? code.replaceAll('_',' ') : rel[code]||code;
+const translateShell = bindLanguage(root);
+const motion=drawOptics(root,$,all);
 attr.value='price_up';
 function theme(t) {
   root.dataset.tone=t;
@@ -53,8 +55,10 @@ function message(text,error=false) {
 }
 function controls() {
   const saved=inspection?.saved;
+  $('.locale').disabled=busy;
+  $('.meter').hidden=!busy;
   $('.submit').disabled=busy || !(file || txt.value.trim());
-  $('.submit').textContent=!inspection?'检查材料':saved?'重新生成':'分析并生成简报';
+  $('.submit').textContent=!inspection?ui('检查材料'):saved?ui('重新生成'):ui('分析并生成简报');
   $('.reopen').hidden=!saved;
   $('.back').hidden=!doc;
   root.classList.toggle('busy',busy);
@@ -62,22 +66,27 @@ function controls() {
 }
 function invalidate() {inspection=null;message('');controls();}
 function changeMode(next) {
+  $('.folio text').textContent='PDF';$('.folio').classList.remove('word');
   mode=next;file=null;docInput.value='';txt.value='';title.value='';attr.value='price_up';
   all('[data-input]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.input===mode)));
   $('.drop').hidden=mode!=='file';$('.paste').hidden=mode!=='text';
-  $('.drop strong').textContent='拖入文档，或点击选择';
+  $('.drop strong').textContent=ui('拖入文档，或点击选择');
   invalidate();
 }
 function pick(f) {
   if(!f||busy)return;
   changeMode('file');
-  if(!/\.(pdf|docx)$/i.test(f.name)){message('只支持文字版 PDF 或 DOCX。',true);return;}
+  if(!/\.(pdf|docx)$/i.test(f.name)){message(ui('只支持文字版 PDF 或 DOCX。'),true);return;}
   file=f;
+  const word=/\.docx$/i.test(f.name);
+  $('.folio text').textContent=word?'DOC':'PDF';
+  $('.folio').classList.toggle('word',word);
   $('.drop strong').textContent=f.name;controls();
 }
 const archive=$('.archive'), searchBox=$('.archive input[type=search]');
 let library=[], visibleReports=[];
 function historyMode(on){
+  root.classList.remove('wideMap');
   archive.hidden=!on;
   for(const b of all('nav [data-open]')){
     if(b.dataset.open===(on?'recent':'desk'))b.setAttribute('aria-current','page');
@@ -91,18 +100,18 @@ function selection(){
   every.indeterminate=!!picked.length&&!every.checked;
   every.disabled=!visibleReports.length;
   $('[data-bulk]').disabled=!picked.length;
-  $('.total').textContent='显示 '+visibleReports.length+' / '+library.length+' 篇　已选 '+picked.length+' 篇';
+  $('.total').textContent=ui('显示 ')+visibleReports.length+' / '+library.length+ui(' 篇　已选 ')+picked.length+ui(' 篇');
   return picked;
 }
 function filterReports(){
   const words=searchBox.value.trim().toLowerCase().split(/\s+/);
   visibleReports=library.filter(r=>words.every(w=>r.heading.toLowerCase().includes(w)));
   $('.entries').innerHTML=visibleReports.map((r,i)=>
-    '<div class="entry"><input type="checkbox" aria-label="选择 '+esc(r.heading)+'" value="'+i+'">'+
+    '<div class="entry">'+"<input type=\"checkbox\" aria-label=\""+ui("选择 ")+esc(r.heading)+'" value="'+i+'">'+
     '<div><strong>'+esc(r.heading)+'</strong><small>'+esc(r.stamp)+'　'+esc(r.name)+'</small></div>'+
-    '<div class="archivebar">'+button('data-key="'+esc(r.key)+'"','在线浏览','neutral')+
-    button('data-get="'+i+'"','下载','neutral')+button('data-remove="'+i+'"','删除','neutral danger')+'</div></div>'
-  ).join('')||'<p>'+(library.length?'未找到匹配的报告，请更换关键词。':'还没有保存的报告。')+'</p>';
+    '<div class="archivebar">'+button('data-key="'+esc(r.key)+'"',ui('在线浏览'),'neutral')+
+    button('data-get="'+i+'"',ui('下载'),'neutral')+button('data-remove="'+i+'"',ui('删除'),'neutral danger')+'</div></div>'
+  ).join('')||'<p>'+(library.length?ui('未找到匹配的报告，请更换关键词。'):ui('还没有保存的报告。'))+'</p>';
   selection();
 }
 searchBox.addEventListener('input',filterReports);
@@ -116,33 +125,35 @@ function showHistory(data){
   controls();historyMode(true);
   $('.welcome').hidden=$('.bench').hidden=$('.orbitkeys').hidden=$('[data-open="record"]').hidden=true;
   $('.tagline').textContent='FINBRIEF　/　REPORT LIBRARY';
-  $('.mast h1').textContent='历史记录';
-  $('.smallline').textContent='按生成时间排列 · 每篇文章保留最新报告';
-  $('.footstatus').textContent='本机缓存 · 浏览与下载无需调用模型';
+  $('.mast h1').textContent=ui('历史记录');
+  $('.smallline').textContent=ui('按生成时间排列 · 每篇文章保留最新报告');
+  $('.footstatus').textContent=ui('本机缓存 · 浏览与下载无需调用模型');
   library=data.items;
   filterReports();
-  if(data.removed.length)$('.total').textContent+='　已删除 '+data.removed.length+' 篇';
+  if(data.removed.length)$('.total').textContent+=ui('　已删除 ')+data.removed.length+ui(' 篇');
 }
 function inputView() {
   historyMode(false);
   $('.welcome').hidden=false;$('.bench').hidden=true;
   $('.orbitkeys').hidden=true;$('.tagline').innerHTML='<span></span>FINBRIEF　/　RESEARCH DESK';
-  $('.mast h1').innerHTML='读懂金融原文，<em>核对每条结论</em>';
-  $('.smallline').textContent='英文文档　/　四维分析　/　中文研究简报';
-  $('.footstatus').textContent='仅本地导入 · 模型连接未检查';
+  $('.mast h1').innerHTML=ui("读懂金融原文，")+'<em>'+ui("核对每条结论")+'</em>';
+  $('.smallline').textContent=ui('英文文档　/　四维分析　/　中文研究简报');
+  $('.footstatus').textContent=ui('仅本地导入 · 模型连接未检查');
   $('[data-open="record"]').hidden=true;controls();
 }
 function send(action, data={}) {
+  if(!busy)$('.meter div').style.width='4%';
   busy=true;controls();
   trigger('submit',{...data,action,request:++request});
 }
 async function submit() {
   if(busy)return;
   const prev=inspection?.saved;
-  if(prev && !confirm('这会重新调用专业模型和 DeepSeek，可能产生费用。成功后替换旧报告，继续吗？'))return;
+  if(prev && !confirm(ui('这会重新调用专业模型和 DeepSeek，可能产生费用。成功后替换旧报告，继续吗？')))return;
+  if(!busy)$('.meter div').style.width='4%';
   busy=true;controls();
   try {
-    message(inspection?'正在核对本机缓存…':'正在本地检查材料…');
+    message(inspection?ui('正在核对本机缓存…'):ui('正在本地检查材料…'));
     const path=file?(inspection?.path || (await upload(file)).path):null;
     if(file&&!path)throw Error();
     const action=!inspection?'inspect':prev?'regenerate':'analyze';
@@ -150,34 +161,47 @@ async function submit() {
     send(action,{text:txt.value,path,title:title.value,attribute:attr.value,
                  key:inspection?.key,previous:prev?.updated});
   } catch {
-    busy=false;controls();message('文件上传失败，请检查本地连接后重选文档。',true);
+    busy=false;controls();message(ui('文件上传失败，请检查本地连接后重选文档。'),true);
   }
 }
 let filePath=null;
+function describeInspection(data){
+    const saved=data.saved;
+    const info=(data.pages?data.pages+ui(' 页 · '):'')+data.count+ui(' 个片段。')+(data.first?ui('首行符合黄金标题规则。'):'');
+    message(info+(saved?ui(' 命中 ')+saved.updated+ui(' 保存的「')+saved.source+ui('」，属性 ')+saved.attribute+ui('。原报告使用原文件位置，修改标题或属性后请重新生成。'):ui(' 可开始分析，提交将调用真实模型及 DeepSeek。')));
+}
 watch('value',()=>{
   if(!props.value)return;
   const data=JSON.parse(props.value);
   if(data.request!=null && data.request!==request)return;
-  if(data.kind==='progress'){message(data.message);return;}
+  if(data.kind==='progress'){
+    const stage=data.message, segment=stage.match(/(\d+)\/(\d+)$/);
+    const step=segment ? 8+67*(+segment[1]-1)/+segment[2] :
+      ({'正在读取原文':5,'正在综合各片段':78,'正在生成下载文件':92,'保存简报和明细':98}[stage]||4);
+    $('.meter div').style.width=step+'%';
+    message(english&&segment?'Analyzing passage '+segment[0]:ui(stage));return;
+  }
   busy=false;controls();
   if(data.kind==='error'){
-    if($('.welcome').hidden)popup('未能完成操作','<p>'+esc(data.message)+'</p>');
+    if($('.welcome').hidden)popup(ui('未能完成操作'),'<p>'+esc(data.message)+'</p>');
     else {inspection=null;controls();message(data.message,true);}
     return;
   }
   if(data.kind==='inspect'){
     inspection={...data,path:file?filePath:null};controls();
-    const saved=data.saved;
-    const info=(data.pages?data.pages+' 页 · ':'')+data.count+' 个片段。'+(data.first?'首行符合黄金标题规则。':'');
-    message(info+(saved?' 命中 '+saved.updated+' 保存的「'+saved.source+'」，属性 '+saved.attribute+'。原报告使用原文件位置，修改标题或属性后请重新生成。':' 可开始分析，提交将调用真实模型及 DeepSeek。'));
+    describeInspection(inspection);
   } else if(data.kind==='library'){
     showHistory(data);
   } else if(data.kind==='report'){
     message('');
     doc=data.doc;warning=data.warning||'';cached=!!data.cached;tab=0;
-    ix=doc.demo?1:0;filter='';selected=null;mainEntity='';
+    ix=doc.demo?1:0;filter='';selected=null;mainEntity='';graphPage=0;
     if(!doc.demo && !cached)inspection=null;
-    prepare();renderReport();
+    prepare();
+    if(doc.demo&&new URLSearchParams(location.search).get('view')==='graph'&&edges.length){
+      tab=2;selected=edges[0];ix=selected.refs[0];
+    }
+    renderReport();
   }
 });
 function prepare(){
@@ -203,25 +227,25 @@ function inline(text){
     if(/^\[S\d+\]$/.test(v)){
       const i=index.get(v.slice(1,-1));
       if(doc.legacy)return esc(v);
-      return i===undefined?'<span class="badref">'+esc(v)+' 编号不存在</span>':ref(i);
+      return i===undefined?'<span class="badref">'+esc(v)+ui(" 编号不存在")+'</span>':ref(i);
     }
     return v.endsWith('%')?'<span class="highlight">'+esc(v)+'</span>':esc(v);
   }).join('');
 }
 function showDocument(){
-  const credit=doc.demo||rows.some(r=>r.mode==='mock')?'离线模拟 · 未调用任何模型':cached?'本机缓存 · '+doc.updated:'DeepSeek 综合 · 关键结论请核实';
-  if(!doc.sections.length)return '<p>简报未生成。可查看已经返回的四维结果及证据。</p>';
+  const credit=doc.demo||rows.some(r=>r.mode==='mock')?ui('离线模拟 · 未调用任何模型'):cached?ui('本机缓存 · ')+doc.updated:ui('DeepSeek 综合 · 关键结论请核实');
+  if(!doc.sections.length)return '<p>'+ui("简报未生成。可查看已经返回的四维结果及证据。")+'</p>';
   return doc.sections.map(([name,body],i)=>'<section class="story"><div class="linehead"><span>'+
     String(i+1).padStart(2,'0')+'</span><h3>'+esc(name)+'</h3></div><p>'+inline(body)+'</p></section>').join('')+
     '<div class="credit">'+esc(credit)+'</div>';
 }
 function describe(r) {
-  if(r.status!=='success')return (statusName[r.status]||'未返回')+' · '+(r.error?.message||r.error?.code||'');
+  if(r.status!=='success')return (ui(statusName[r.status])||ui('未返回'))+' · '+(r.error?.message||r.error?.code||'');
   const d=r.result;
-  if(r.task==='headline')return (Array.from(attr.options).find(o=>o.value===d.attribute)?.text||d.attribute)+'？ '+(d.value==='yes'?'是':'否');
-  if(r.task==='sentiment')return moods[d.label]+' · '+d.label;
-  if(r.task==='ner')return d.entities.map(e=>e.text+'（'+kinds[e.type]+'）').join('、')||'已完成，未提取到实体';
-  return d.triples.map(t=>t.head+' → '+(rel[t.relation]||t.relation)+' → '+t.tail).join('；')||'已完成，未提取到关系';
+  if(r.task==='headline')return (Array.from(attr.options).find(o=>o.value===d.attribute)?.text||d.attribute)+'？ '+(d.value==='yes'?ui('是'):ui('否'));
+  if(r.task==='sentiment')return english?ui(moods[d.label]):moods[d.label]+' · '+d.label;
+  if(r.task==='ner')return d.entities.map(e=>e.text+'（'+ui(kinds[e.type])+'）').join('、')||ui('已完成，未提取到实体');
+  return d.triples.map(t=>t.head+' → '+(relationLabel(t.relation))+' → '+t.tail).join('；')||ui('已完成，未提取到关系');
 }
 function analysis(){
   const by=t=>rows.filter(r=>r.task===t);
@@ -229,33 +253,72 @@ function analysis(){
   const h=by('headline')[0];
   const sentiment=Object.entries(moods).map(([id,name])=>{
     const hits=by('sentiment').filter(r=>r.result?.label===id);
-    return '<div class="mood"><strong>'+name+' '+hits.length+'</strong><span>'+hits.map(r=>ref(r.i)).join(' ')+'</span></div>';
+    return '<div class="mood"><strong>'+ui(name)+' '+hits.length+'</strong><span>'+hits.map(r=>ref(r.i)).join(' ')+'</span></div>';
   }).join('');
-  return '<h3>黄金标题</h3><p>'+(h?esc(describe(h))+(h.status==='success'?ref(h.i):''):'未收到记录')+
-    '</p><h3>情绪研判</h3><small>按成功文本段计数，含重试子段</small>'+sentiment+
-    '<h3>关键主体 · '+entities.length+'</h3><div class="entitylist">'+(entities.map((e,j)=>
-      '<div><strong>'+esc(e.text)+'</strong> <small>'+kinds[e.type]+'</small> '+refs(e,'data-entity="'+j+'"')+'</div>').join('')||
-      (count('ner')?'成功片段未提取到实体':'没有成功的实体分析'))+
-    '</div><h3>金融关联</h3>'+button('data-tab="2"','查看 '+edges.length+' 条有向关系 ↗','link')+
-    (doc.errors?'<p>有 '+Number(doc.errors)+' 项失败，详见处理记录。</p>':'');
+  return '<h3>'+ui("黄金标题")+'</h3><p>'+(h?esc(describe(h))+(h.status==='success'?ref(h.i):''):ui('未收到记录'))+
+    '</p><h3>'+ui("情绪研判")+'</h3><small>'+ui("按成功文本段计数，含重试子段")+'</small>'+sentiment+
+    '<h3>'+ui("关键主体 · ")+entities.length+'</h3><div class="entitylist">'+(entities.map((e,j)=>
+      '<div><strong>'+esc(e.text)+'</strong> <small>'+ui(kinds[e.type])+'</small> '+refs(e,'data-entity="'+j+'"')+'</div>').join('')||
+      (count('ner')?ui('成功片段未提取到实体'):ui('没有成功的实体分析')))+
+    '</div><h3>'+ui("金融关联")+'</h3>'+button('data-tab="2"',ui('查看 ')+edges.length+ui(' 条有向关系 ↗'),'link')+
+    (doc.errors?'<p>'+ui("有 ")+Number(doc.errors)+ui(" 项失败，详见处理记录。")+'</p>':'');
 }
+let graphPage=0;
 function graph(){
   if(!edges.length)return '<p>'+(rows.some(r=>r.task==='finred'&&r.status==='success')?
-    '已完成的片段未提取到关系。':'关系分析未成功或缺少数据。')+'</p>';
+    ui('已完成的片段未提取到关系。'):ui('关系分析未成功或缺少数据。'))+'</p>';
   const matching=edges.filter(e=>filter===''||e.refs.includes(Number(filter)));
   const heads=[...new Set(matching.map(e=>e.head))];
   if(!heads.includes(mainEntity))mainEntity=heads[0]||'';
   const adjacent=matching.filter(e=>e.head===mainEntity);
-  const filters='<div class="filters"><label>证据<select id="filter">'+opt('','全部片段')+
-    segments.map((s,i)=>opt(i,s.id)).join('')+'</select></label><label>主体<select id="head">'+
+  const filters='<div class="filters"><label>'+ui("证据")+'<select id="filter">'+opt('',ui('全部片段'))+
+    segments.map((s,i)=>opt(i,s.id)).join('')+'</select></label><label>'+ui("主体")+'<select id="head">'+
     heads.map(v=>opt(v,v)).join('')+'</select></label></div>';
-  if(!matching.length)return filters+'<p>此片段没有可展示的三元组。请查看该片段的任务状态。</p>';
-  return filters+'<small>主体 → 关系 → 客体　·　'+matching.length+' 条关系</small>'+
-    '<div class="network"><svg class="wires" aria-hidden="true"></svg><div class="company"><strong>'+esc(mainEntity)+'</strong></div><div class="edges">'+
-    adjacent.map(e=>'<div class="branch">'+button('data-edge="'+edges.indexOf(e)+'"','<small>'+
-      esc(rel[e.relation]||e.relation)+' →</small>'+esc(e.tail),'target')+
-      '<div>'+refs(e,'data-edge="'+edges.indexOf(e)+'"')+'</div></div>').join('')+'</div></div>'+
-    '<details><summary>关系清单 · 保留全部来源</summary>'+matching.map(e=>'<p>'+esc(e.head+' → '+e.relation+' → '+e.tail)+' '+refs(e,'data-edge="'+edges.indexOf(e)+'"')+'</p>').join('')+'</details>';
+  if(!matching.length)root.classList.remove('wideMap');
+  if(!matching.length)return filters+'<p>'+ui("此片段没有可展示的三元组。请查看该片段的任务状态。")+'</p>';
+  // Keep the entire ledger below the map. Group by subject and paginate dense networks.
+  const pages=Math.ceil(adjacent.length/4);
+  graphPage=Math.min(graphPage,pages-1);
+  const links=adjacent.slice(graphPage*4,graphPage*4+4);
+  const sources=e=>filter===''?e.refs:[Number(filter)];
+  const count=new Set(adjacent.flatMap(sources)).size;
+  const paths={
+    person:'M16 7a4 4 0 1 1-8 0a4 4 0 1 1 8 0 M4 21v-2q0-5 8-5t8 5v2',
+    location:'M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
+    organization:'M2 21H22 M5 21V4H15V21 M15 10H20V21 M8 8h4M8 12h4M8 16h4',
+    entity:'M12 2L22 12L12 22L2 12Z M9 12H15'
+  };
+  function icon(name){
+    const type=entities.find(e=>e.text===name)?.type;
+    return '<svg class="entityIcon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+(paths[type]||paths.entity)+'"/></svg>';
+  }
+  function node(e){
+    const attr='data-edge="'+edges.indexOf(e)+'"';
+    const type=entities.find(item=>item.text===e.tail)?.type;
+    const label=ui(kinds[type]||(english?'Entity':'实体'));
+    return '<div class="satellite" data-kind="'+esc(type||'entity')+'"><div class="kindLabel">'+esc(label)+'</div>'+button(attr,icon(e.tail)+'<span><small>'+
+      esc(relationLabel(e.relation))+'</small><strong>'+esc(e.tail)+'</strong></span>','target')+
+      '<div class="citations">'+sources(e).map(i=>ref(i,attr)).join(' ')+'</div></div>';
+  }
+  const pager=pages>1?'<div class="mapPages">'+button('data-map="-1" aria-label="'+(english?'Previous':'上一组')+'"','‹')+
+    (graphPage+1)+' / '+pages+button('data-map="1" aria-label="'+(english?'Next':'下一组')+'"','›')+'</div>':'';
+  const cut=Math.ceil(links.length/2);
+  const metrics=[
+    [new Set(adjacent.map(e=>e.tail)).size,english?'Related entities':'关联对象'],
+    [adjacent.length,english?'Directed links':'有向关系'],
+    [count,english?'Source passages':'证据片段']
+  ];
+  return '<div class="mapTitle"><span>ENTITY INTELLIGENCE</span>'+
+    button('data-expand aria-pressed="'+root.classList.contains('wideMap')+'"',
+      root.classList.contains('wideMap')?(english?'↙ Restore':'↙ 收起视图'):(english?'↗ Expand':'↗ 展开视图'),'mapZoom')+'</div>'+
+    filters+'<div class="mapBar">'+metrics.map(([value,name])=>'<span><b>'+String(value).padStart(2,'0')+'</b>'+name+'</span>').join('')+pager+'</div>'+
+    '<div class="atlas"><svg class="wires" aria-hidden="true"></svg>'+
+    '<div class="satRow">'+links.slice(0,cut).map(node).join('')+'</div>'+
+    '<div class="issuer"><i aria-hidden="true"></i>'+icon(mainEntity)+'<strong>'+esc(mainEntity)+'</strong></div>'+
+    (links.length>cut?'<div class="satRow">'+links.slice(cut).map(node).join('')+'</div>':'')+'</div>'+
+    '<details class="ledger"><summary>'+ui('关系清单 · 保留全部来源')+' ('+matching.length+')</summary>'+
+    matching.map(e=>'<p>'+esc(e.head+' → '+relationLabel(e.relation)+' → '+e.tail)+' '+
+      e.refs.map(i=>ref(i,'data-edge="'+edges.indexOf(e)+'"')).join(' ')+'</p>').join('')+'</details>';
 }
 // Longest match wins at the same offset. Never interpolate model markup.
 function highlight(text,terms) {
@@ -272,15 +335,28 @@ function highlight(text,terms) {
 }
 function routeEdges(){
   const svg=$('.wires');if(!svg)return;
-  const host=$('.network').getBoundingClientRect(), hub=$('.company').getBoundingClientRect();
-  const x=hub.right-host.left, y=hub.top+hub.height/2-host.top;
+  const host=$('.atlas').getBoundingClientRect(),hub=$('.issuer').getBoundingClientRect();
+  const x=hub.left+hub.width/2-host.left,y=hub.top+hub.height/2-host.top;
   svg.setAttribute('width',host.width);svg.setAttribute('height',host.height);
   svg.innerHTML='<defs><marker id="edge-tip" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--accent)"/></marker></defs>'+
-    all('.target').map(b=>{
-      const r=b.getBoundingClientRect(), end=r.left-host.left-2, mid=(x+end)/2, top=r.top-host.top+r.height/2;
-      return '<path marker-end="url(#edge-tip)" class="wire '+(b.getAttribute('aria-pressed')==='true'?'on':'')+'" d="M'+x+' '+y+' C'+mid+' '+y+' '+mid+' '+top+' '+end+' '+top+'"/>';
+    all('.atlas .target').map(b=>{
+      const r=b.closest('.satellite').getBoundingClientRect(),above=r.top<hub.top;
+      const end=r.left+r.width/2-host.left,top=(above?r.bottom+3:r.top-3)-host.top;
+      const mid=(x+end)/2, bend=above?-8:8;
+      const active=b.getAttribute('aria-pressed')==='true';
+      const d='M'+x+' '+y+' C'+mid+' '+(y+bend)+' '+end+' '+(top-3*bend)+' '+end+' '+top;
+      return '<g class="'+(active?'route hot':'route')+'"><path marker-end="url(#edge-tip)" class="wire" d="'+d+'"/>'+
+        '<path class="spark" pathLength="100" d="'+d+'"/></g>';
     }).join('');
 }
+root.addEventListener('keydown',e=>{
+  if(!e.target.matches('.satellite .target'))return;
+  const delta={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];
+  if(!delta)return;
+  e.preventDefault();
+  const nodes=all('.satellite .target');
+  nodes[(nodes.indexOf(e.target)+nodes.length+delta)%nodes.length].focus();
+});
 new ResizeObserver(routeEdges).observe($('.page'));
 function showProof(scroll=false){
   const s=segments[ix];
@@ -289,73 +365,87 @@ function showProof(scroll=false){
   routeEdges();
   $('.rail').hidden=segments.length<2;
   $('.proof').scrollTop=0;
-  if(!s){$('.proof').textContent='无结构化证据。';return;}
+  if(!s){$('.proof').textContent=ui('无结构化证据。');return;}
   const terms=selected?(selected.head?[selected.head,selected.tail]:[selected.text]):
     s.analysis.flatMap(r=>(r.result?.entities||[]).map(e=>e.text));
   if(!selected)terms.push(...(s.text.match(/[$£€]\d[\d.,]*\s*(?:million|billion)?|\d+(?:\.\d+)?%/gi)||[]));
-  const relation=selected?.head?'<div class="note"><strong>'+esc(selected.head+' → '+(rel[selected.relation]||selected.relation)+' → '+selected.tail)+'</strong><small>'+esc(selected.relation)+'</small></div>':'';
-  $('.proof').innerHTML='<div class="intro"><div class="chipline"><strong>['+esc(s.id)+']</strong>'+esc(s.source)+'</div>'+
+  const relation=selected?.head?'<div class="note"><strong>'+esc(selected.head+' → '+(relationLabel(selected.relation))+' → '+selected.tail)+'</strong><small>'+esc(selected.relation)+'</small></div>':'';
+  $('.proof').innerHTML='<div class="intro"><div class="chipline"><strong>['+esc(s.id)+']</strong>'+esc(sourceLocation(s.source))+'</div>'+
     '<blockquote lang="en">'+highlight(s.text,terms)+'</blockquote>'+relation+'<div class="hair"></div>'+
-    s.analysis.map(r=>'<div class="micro">'+labels[r.task]+(r.note?' · '+esc(r.note):'')+'</div><div class="note">'+esc(describe(r))+'</div>').join('')+
-    '<small class="caution">位置按提取文字计算。编号可定位，语义仍需人工核对。</small></div>';
-  if(scroll&&root.clientWidth<681)$('.lens').scrollIntoView({block:'start'});
+    s.analysis.map(r=>'<div class="micro">'+ui(labels[r.task])+(r.note?' · '+esc(r.note):'')+'</div><div class="note">'+esc(describe(r))+'</div>').join('')+
+    '<small class="caution">'+ui("位置按提取文字计算。编号可定位，语义仍需人工核对。")+'</small></div>';
+  if(scroll&&root.clientWidth<681)$('.lens').scrollIntoView({block:'start',behavior:reduced()?'instant':'smooth'});
 }
+function mapWidth(on){
+  root.classList.toggle('wideMap',on);
+  const control=$('[data-expand]');
+  if(control){
+    control.setAttribute('aria-pressed',String(on));
+    control.textContent=on?(english?'↙ Restore':'↙ 收起视图'):(english?'↗ Expand':'↗ 展开视图');
+  }
+  routeEdges();
+}
+root.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!dialog.open)mapWidth(false);
+});
 function page(){
+  if(tab!==2)root.classList.remove('wideMap');
   if(doc.legacy)tab=0;
   all('.track [data-tab]').forEach(b=>{b.setAttribute('aria-pressed',String(+b.dataset.tab===tab));b.disabled=doc.legacy&&+b.dataset.tab!==0;});
   $('.page').innerHTML='<div class="intro">'+[showDocument,analysis,graph][tab]()+'</div>';
   if($('#filter')){$('#filter').value=filter;$('#head').value=mainEntity;}
   showProof();
-  if(doc.legacy)$('.proof').innerHTML='<small>旧版缓存仅保存原文和结果表，无法还原关系图。原文如下。</small><blockquote>'+esc(doc.preview)+'</blockquote>';
+  if(doc.legacy)$('.proof').innerHTML='<small>'+ui("旧版缓存仅保存原文和结果表，无法还原关系图。原文如下。")+'</small><blockquote>'+esc(doc.preview)+'</blockquote>';
 }
 function renderReport(){
   historyMode(false);
   $('.welcome').hidden=true;$('.bench').hidden=false;
   $('.tagline').innerHTML='<span></span>'+(doc.demo?'NORTHSTAR GOLD　/　Q3 RESEARCH':'FINBRIEF　/　RESEARCH BRIEF');
   $('.mast h1').innerHTML=esc(doc.heading).replace(/(\d+(?:\.\d+)?%)/g,'<em>$1</em>');
-  $('.smallline').innerHTML='<span class="sample">'+(doc.demo?'离线示例':cached?'本机缓存':'本次分析')+'</span>'+
-    (doc.pages?' · '+Number(doc.pages)+' 页':'')+(segments.length?' · '+segments.length+' 个证据片段':'')+
-    (doc.errors?' · '+Number(doc.errors)+' 项失败':'');
+  $('.smallline').innerHTML='<span class="sample">'+(doc.demo?ui('离线示例'):cached?ui('本机缓存'):ui('本次分析'))+'</span>'+
+    (doc.pages?' · '+Number(doc.pages)+ui(' 页'):'')+(segments.length?' · '+segments.length+ui(' 个证据片段'):'')+
+    (doc.errors?' · '+Number(doc.errors)+ui(' 项失败'):'');
+  $('.file').classList.toggle('pdf',/\.pdf$/i.test(doc.name));
   $('.file').innerHTML='<div class="sheet">'+(/\.pdf$/i.test(doc.name)?'PDF':/\.docx$/i.test(doc.name)?'DOC':'TXT')+'</div><strong>'+esc(doc.name)+'</strong>';
   $('.sourceitems').innerHTML=segments.map((s,i)=>button('data-s="'+i+'"','<span>'+esc(s.id)+'</span>'+
-    esc(s.name||s.source.split(' · ')[0]),'')).join('');
-  const coords=[[698,132],[901,28],[935,77],[765,145]];
+    esc(s.name?ui(s.name):sourceLocation(s.source).split(' · ')[0]),'')).join('');
   $('.orbitkeys').hidden=false;
-  $('.orbitkeys').innerHTML=segments.slice(0,4).map((s,i)=>button('data-s="'+i+'" style="left:'+coords[i][0]/10.24+'%;top:'+coords[i][1]/1.74+'%" aria-label="核对 '+esc(s.id)+'"','<span>'+esc(s.id)+' · '+esc(s.name||s.source.split(' · ')[0])+'</span>','')).join('');
-  const notice=warning || (cached?'已读历史报告，未调用模型。证据位置取自原文件，设置变更须重新生成。':'');
+  $('.orbitkeys').innerHTML=segments.slice(0,4).map((s,i)=>
+    button('data-s="'+i+'" aria-label="'+ui("核对 ")+esc(s.id)+'"',esc(s.id),'ref')).join('');
+  const notice=warning || (cached?ui('已读历史报告，未调用模型。证据位置取自原文件，设置变更须重新生成。'):'');
   $('.notice').hidden=!notice;$('.notice').textContent=notice;
   $('[data-open="download"]').disabled=!doc.key;
-  $('.footstatus').textContent=doc.demo||rows.some(r=>r.mode==='mock')?'模拟数据 · 未调用任何模型':cached?'本地记录 · '+doc.updated:doc.checked?'已通过真实模型健康检查':'连接未检查';
+  $('.footstatus').textContent=doc.demo||rows.some(r=>r.mode==='mock')?ui('模拟数据 · 未调用任何模型'):cached?ui('本地记录 · ')+doc.updated:doc.checked?ui('已通过真实模型健康检查'):ui('连接未检查');
   $('[data-open="record"]').hidden=false;page();
 }
 
 function record(){
   const result=doc.legacy_table?doc.legacy_table.map(r=>'<p>'+esc(r.join(' · '))+'</p>').join(''):
-    rows.map(r=>'<details><summary>'+esc(segments[r.i].id)+'　'+labels[r.task]+'　'+
-      statusName[r.status]+(r.note?' · '+esc(r.note):'')+
+    rows.map(r=>'<details><summary>'+esc(segments[r.i].id)+'　'+ui(labels[r.task])+'　'+
+      ui(statusName[r.status])+(r.note?' · '+esc(r.note):'')+
       (r.mode==='real'&&r.latency_ms>0?'　'+Number(r.latency_ms)+' ms':'')+
       '</summary><pre>'+print(r)+'</pre></details>').join('');
   const raw=(doc.attempts||[]).map((r,j)=>'<details><summary>#'+(j+1)+'　'+esc(r.id)+'　'+
     esc(r.response.task)+'　'+esc(r.response.error?.code||r.response.status)+'</summary><pre>'+print(r)+'</pre></details>').join('');
-  popup('处理记录','<small>'+esc(doc.demo?'模拟记录，无真实调用和耗时':doc.legacy_table?'历史明细，未保存结构化响应':'按执行顺序记录，耗时取自模型返回值')+
-    '</small>'+result+(raw?'<h3>模型请求 · 含重试</h3>'+raw:''));
+  popup(ui('处理记录'),'<small>'+esc(doc.demo?ui('模拟记录，无真实调用和耗时'):doc.legacy_table?ui('历史明细，未保存结构化响应'):ui('按执行顺序记录，耗时取自模型返回值'))+
+    '</small>'+result+(raw?'<h3>'+ui("模型请求 · 含重试")+'</h3>'+raw:''));
 }
 function openView(v){
   if(busy)return;
   switch(v){
     case 'desk': if(doc)renderReport();else inputView();break;
     case 'import':inputView();break;
-    case 'fill':changeMode('text');txt.value='Gold prices rise as the dollar weakens.\nNorthstar Gold reported quarterly revenue of $112 million, up 12% year over year. The company was founded by Maya Chen and is headquartered in London.';controls();message('这是合成英文案例。分析此原文会调用真实服务，免调用体验请选“打开离线示例”。');break;
+    case 'fill':changeMode('text');txt.value='Gold prices rise as the dollar weakens.\nNorthstar Gold reported quarterly revenue of $112 million, up 12% year over year. The company was founded by Maya Chen and is headquartered in London.';controls();message(ui('这是合成英文案例。分析此原文会调用真实服务，免调用体验请选“打开离线示例”。'));break;
     case 'clear':changeMode(mode);break;
-    case 'demo':message('正在加载本地示例…');send('demo');break;
+    case 'demo':message(ui('正在加载本地示例…'));send('demo');break;
     case 'recent':send('library');break;
     case 'record':record();break;
     case 'download':
       if(!doc.key)return;
-      popup('导出简报','<small>'+(doc.demo?'文件包含模拟数据标记。':'报告包含原文位置，分享前请核对内容。')+'</small>'+
-        [['pdf','PDF','阅读与演示'],['docx','Word','编辑与批注'],['json','JSON','结构化分析明细']].map(([ext,t,n])=>
+      popup(ui('导出简报'),'<small>'+(doc.demo?ui('文件包含模拟数据标记。'):ui('报告包含原文位置，分享前请核对内容。'))+'</small>'+
+        [['pdf','PDF',ui('阅读与演示')],['docx','Word',ui('编辑与批注')],['json','JSON',ui('结构化分析明细')]].map(([ext,t,n])=>
           '<a class="download" href="/downloads/'+encodeURIComponent(doc.key)+'/'+ext+'" download><strong>'+t+'</strong> '+n+'　↓</a>').join('')+
-        button('data-copy','复制简报正文'));
+        button('data-copy',ui('复制简报正文')));
   }
 }
 function lineSelect(b) {
@@ -363,6 +453,12 @@ function lineSelect(b) {
   selected=d.edge!=null?edges[+d.edge]:d.entity!=null?entities[+d.entity]:null;
   ix=d.s!=null?+d.s:selected?selected.refs.find(i=>filter===''||i===+filter):
     (ix+Number(d.move)+segments.length)%segments.length;
+  if(selected?.head&&b.closest('.ledger')){
+    if(filter!==''&&+filter!==ix)filter='';
+    mainEntity=selected.head;
+    graphPage=Math.floor(edges.filter(e=>e.head===mainEntity&&(filter===''||e.refs.includes(+filter))).indexOf(selected)/4);
+    page();$('.ledger').open=true;routeEdges();
+  }
   if(tab===2&&!selected&&filter!==''&&+filter!==ix){filter='';page();}
   showProof(true);
 }
@@ -374,6 +470,27 @@ root.addEventListener('click',async e=>{
   }
   if(!b)return;
   const d=b.dataset;
+  if(b.matches('.locale')){
+    const checked=all('.entries input:checked').map(el=>el.value);
+    english=!english;
+    translateShell();motion.refresh();
+    try{localStorage.setItem('finbrief.lang',root.lang);}catch{}
+    if(!archive.hidden){
+      showHistory({items:library,removed:[]});
+      for(const el of all('.entries input'))el.checked=checked.includes(el.value);
+      selection();
+    }else if(!$('.bench').hidden){
+      const expanded=root.classList.contains('wideMap');
+      renderReport();
+      if(expanded)mapWidth(true);
+    }
+    else {
+      inputView();
+      $('.drop strong').textContent=file?.name||ui('拖入文档，或点击选择');
+      if(inspection)describeInspection(inspection);
+    }
+    return;
+  }
   if(d.tonepick)theme(d.tonepick);
   else if(d.close!=null)dialog.close();
   else if(d.copy!=null){
@@ -381,18 +498,18 @@ root.addEventListener('click',async e=>{
       await navigator.clipboard.writeText((doc.demo?'离线模拟 · ':'')+doc.heading+'\n\n'+
         doc.sections.map(([name,s])=>name+'\n'+s).join('\n\n')+'\n\n证据索引\n'+
         segments.map(s=>'['+s.id+'] '+s.source).join('\n'));
-      b.textContent='已复制';
-    }catch{b.textContent='无法复制，请手动选择正文';}
+      b.textContent=ui('已复制');
+    }catch{b.textContent=ui('无法复制，请手动选择正文');}
   }
   else if(busy)return;
   else if(d.get!=null){
     const item=visibleReports[+d.get];
-    popup('下载报告','<p>'+esc(item.heading)+'</p>'+[['pdf','PDF 报告'],['docx','Word 报告'],['json','JSON 分析详情']].map(([ext,name])=>
+    popup(ui('下载报告'),'<p>'+esc(item.heading)+'</p>'+[['pdf',ui('PDF 报告')],['docx',ui('Word 报告')],['json',ui('JSON 分析详情')]].map(([ext,name])=>
       '<a class="download" href="/downloads/'+encodeURIComponent(item.key)+'/'+ext+'" download>'+name+' ↓</a>').join(''));
   }
   else if(d.remove!=null||d.bulk!=null){
     const items=d.bulk!=null?selection():[visibleReports[+d.remove]];
-    if(items.length&&confirm('确认永久删除'+(items.length===1?'《'+items[0].heading+'》': '选中的 '+items.length+' 篇报告')+'及其本机分析明细？此操作无法撤销。')){
+    if(items.length&&confirm(ui('确认永久删除')+(items.length===1?'《'+items[0].heading+'》': ui('选中的 ')+items.length+ui(' 篇报告'))+ui('及其本机分析明细？此操作无法撤销。'))){
       send('remove_reports',{versions:Object.fromEntries(items.map(r=>[r.key,r.version]))});
     }
   }
@@ -402,12 +519,20 @@ root.addEventListener('click',async e=>{
   else if(b.matches('.submit'))submit();
   else if(b.matches('.back'))renderReport();
   else if(d.key||b.matches('.reopen')){dialog.close();send('open',{key:d.key||inspection.key});}
+  else if(d.expand!=null)mapWidth(!root.classList.contains('wideMap'));
+  else if(d.map!=null){
+    const total=edges.filter(e=>e.head===mainEntity&&(filter===''||e.refs.includes(+filter))).length;
+    const pages=Math.ceil(total/4);
+    graphPage=(graphPage+Number(d.map)+pages)%pages;selected=null;page();
+    $('.mapPages [data-map="'+d.map+'"]').focus({preventScroll:true});
+  }
   else if(d.tab!=null){tab=Number(d.tab);selected=null;page();}
   else if(d.s!=null||d.move||d.edge!=null)lineSelect(b);
 });
 root.addEventListener('change',e=>{
   if(e.target===docInput)pick(docInput.files[0]);
   if(e.target.id==='filter'||e.target.id==='head'){
+    graphPage=0;
     if(e.target.id==='filter')filter=e.target.value;else mainEntity=e.target.value;
     selected=null;
     if(filter!=='')ix=+filter;
@@ -419,5 +544,21 @@ for(const kind of ['dragover','dragleave','drop'])$('.drop').addEventListener(ki
   e.preventDefault();$('.drop').classList.toggle('over',kind==='dragover');
   if(kind==='drop')pick(e.dataTransfer.files[0]);
 });
+const reduced=()=>root.classList.contains('still')||matchMedia('(prefers-reduced-motion: reduce)').matches;
+root.addEventListener('click',event=>{
+  const summary=event.target.closest('summary');
+  if(!summary||reduced())return;
+  const panel=summary.parentElement;
+  event.preventDefault();
+  if(panel.getAnimations().some(a=>a.id==='fold'))return;
+  const opening=!panel.open, from=panel.offsetHeight;
+  panel.open=!panel.open;
+  const to=panel.offsetHeight;
+  panel.open=true;
+  const anim=panel.animate([{height:from+'px',overflow:'hidden'},{height:to+'px',overflow:'hidden'}],
+    {id:'fold',duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+  anim.onfinish=()=>{panel.open=opening;};
+});
+translateShell();motion.refresh();
 inputView();
 if(new URLSearchParams(location.search).get('demo')==='1')openView('demo');
