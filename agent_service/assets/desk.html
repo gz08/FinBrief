@@ -3,16 +3,21 @@
   <div class="brand"><i aria-hidden="true"></i>FinBrief</div>
   <nav aria-label="主菜单">
    <button data-open="desk" aria-current="page">研究工作台</button>
+   <button data-panel="overview">研究概览</button>
+   <button data-panel="markets">市场概览</button>
    <button data-open="recent">历史记录</button>
   </nav>
   <div class="prefs">
-  <button class="locale" lang="en" aria-label="Switch to English">EN</button>
+  <button class="pauseFlow" aria-label="暂停动效">Ⅱ</button>
+  <div class="langs" role="group" aria-label="Language"><button data-lang="zh-CN">中</button><button data-lang="en">EN</button></div>
+  <button hidden class="locale" lang="en" aria-label="Switch to English">EN</button>
   <div class="tone" role="group" aria-label="界面明暗切换">
    <button data-tonepick="day" aria-pressed="true">☀ 冰银</button>
    <button data-tonepick="night" aria-pressed="false">☾ 深蓝</button>
   </div>
   </div>
  </header>
+ <div class="views" hidden></div>
  <div class="env">
   <div class="haze" aria-hidden="true"></div>
   <section class="mast">

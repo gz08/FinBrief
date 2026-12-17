@@ -85,9 +85,77 @@ function pick(f) {
 }
 const archive=$('.archive'), searchBox=$('.archive input[type=search]');
 let library=[], visibleReports=[];
+const views = {};
+let panel='', pendingOverview=false;
+function syncPanel(){
+  const paused=root.classList.contains('still');
+  const toggle=$('.pauseFlow');
+  toggle.textContent=paused?'▷':'Ⅱ';
+  toggle.setAttribute('aria-label',ui(paused?'开启动效':'暂停动效'));
+  for(const button of all('[data-lang]')) {
+    button.disabled=busy;
+    button.setAttribute('aria-pressed',String(root.lang===button.dataset.lang));
+  }
+  for(const button of all('nav button')){
+    const selected=panel ? button.dataset.panel===panel :
+      button.dataset.open===(archive.hidden?'desk':'recent');
+    if(selected) button.setAttribute('aria-current','page');
+    else button.removeAttribute('aria-current');
+  }
+  for(const [name,view] of Object.entries(views)){
+    const state=[english,root.dataset.tone==='night',paused || panel!==name];
+    if(view.contentWindow?.prefs && view.dataset.settings!==String(state)){
+      view.contentWindow.prefs(...state);
+      view.dataset.settings=String(state);
+    }
+  }
+}
+function showPanel(name){
+  if(busy)return;
+  panel=name;
+  const container=$('.views');
+  container.hidden=!name;
+  root.classList.toggle('hasPanel',!!name);
+  if(!location.search) history.replaceState(null,'',location.pathname+(name?'#'+name:''));
+  if(name && !views[name]){
+    const view=document.createElement('iframe');
+    views[name]=view;
+    view.title=name==='overview'?'Research overview':'Gold market';
+    view.src='/finbrief-assets/'+name+'.html';
+    view.onload=()=>{
+      if(name==='markets') view.contentWindow.sendNote=transferNote;
+      syncPanel();
+      if(name===panel && name==='overview') requestReports();
+    };
+    container.append(view);
+  } else if(name==='overview' && views.overview.contentWindow.loadHistory) requestReports();
+  for(const [id,v] of Object.entries(views)) v.hidden=id!==name;
+  syncPanel();
+}
+function requestReports(){
+  if(busy)return;
+  pendingOverview=true;
+  send('library');
+}
+function transferNote(text){
+  if(busy)return;
+  if((file||txt.value.trim()) && !confirm(english?'Replace the current input?':'替换当前工作台材料？'))return;
+  showPanel('');
+  inputView();
+  changeMode('text');
+  txt.value=text;
+  controls();
+  message(english?'Prepared commentary, not the original article. Verify before analysis.':'已填入英文解读，非新闻原文。请核对后再分析。');
+}
+new MutationObserver(syncPanel).observe(root,{attributes:true,attributeFilter:['class','data-tone','lang']});
+syncPanel();
 function historyMode(on){
   root.classList.remove('wideMap');
   archive.hidden=!on;
+  if(!panel && !location.search && (on||location.hash==='#history')) {
+    history.replaceState(null,'',location.pathname+(on?'#history':''));
+  }
+  if(panel)queueMicrotask(syncPanel);
   for(const b of all('nav [data-open]')){
     if(b.dataset.open===(on?'recent':'desk'))b.setAttribute('aria-current','page');
     else b.removeAttribute('aria-current');
@@ -182,6 +250,11 @@ watch('value',()=>{
     message(english&&segment?'Analyzing passage '+segment[0]:ui(stage));return;
   }
   busy=false;controls();
+  if (pendingOverview) {
+    pendingOverview=false;
+    views.overview.contentWindow.loadHistory(data.kind==='library' ? data.items : null);
+    return;
+  }
   if(data.kind==='error'){
     if($('.welcome').hidden)popup(ui('未能完成操作'),'<p>'+esc(data.message)+'</p>');
     else {inspection=null;controls();message(data.message,true);}
@@ -470,6 +543,16 @@ root.addEventListener('click',async e=>{
   }
   if(!b)return;
   const d=b.dataset;
+  if (d.panel) return showPanel(d.panel);
+  if (b.matches('.pauseFlow')) return $('.freeze').click();
+  if (d.lang) {
+    if (root.lang!==d.lang) $('.locale').click();
+    return;
+  }
+  if (b.closest('nav') && !busy && panel) {
+    showPanel('');
+    if (d.open==='desk' && archive.hidden) return;
+  }
   if(b.matches('.locale')){
     const checked=all('.entries input:checked').map(el=>el.value);
     english=!english;
@@ -559,6 +642,9 @@ root.addEventListener('click',event=>{
     {id:'fold',duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
   anim.onfinish=()=>{panel.open=opening;};
 });
+const initialHash=location.hash;
 translateShell();motion.refresh();
 inputView();
 if(new URLSearchParams(location.search).get('demo')==='1')openView('demo');
+else if (['overview','markets'].includes(location.hash.slice(1))) showPanel(location.hash.slice(1));
+else if (initialHash==='#history') openView('recent');

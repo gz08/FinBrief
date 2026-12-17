@@ -2,7 +2,7 @@
 let english=false;
 try {english=localStorage.getItem('finbrief.lang')==='en';} catch {}
 const translations={
-  "标题":"Headline","情绪":"Sentiment","实体":"Entities","关系":"Relations",
+  "研究概览":"Research overview","市场概览":"Markets","标题":"Headline","情绪":"Sentiment","实体":"Entities","关系":"Relations",
   "动效速度":"Motion","暂停动效":"Pause","开启动效":"Play",
   "判断黄金标题是否提及指定属性。":"Check a selected attribute in gold headlines.",
   "识别各片段的正向、中性或负向表达。":"Identify positive, neutral or negative language in each passage.",

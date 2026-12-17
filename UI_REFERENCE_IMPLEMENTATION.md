@@ -1,6 +1,16 @@
 # FinBrief 冰银工作台
 
-[输入页](docs/screenshots/welcome.jpg) · [简报与溯源](docs/screenshots/report.jpg) · [有向图谱](docs/screenshots/graph.jpg) · [深蓝四维分析](docs/screenshots/dark.jpg)
+## 四页导航与数据口径
+
+[工作台](docs/screenshots/welcome.jpg) · [跨文档概览](docs/screenshots/overview.jpg) · [黄金市场](docs/screenshots/markets.jpg) · [简报溯源](docs/screenshots/report.jpg) · [关系图谱](docs/screenshots/graph.jpg) · [深蓝分析](docs/screenshots/dark.jpg)
+
+- 研究工作台是默认入口。保留现有上传、四维分析、引用、处理记录、导出和历史操作。中英文只切换界面，原文和生成的报告保持原语言。
+- 研究概览使用已有历史列表与本机 JSON 下载接口。按片段顺序拼接原文并合并空白字符，相同文本保留最后导入的版本。实体按原名合并，关系按主体、关系、客体合并。D 表示当前文档编号，S 沿用原报告片段号。情绪按片段的第一个成功有效标签计数。没有可用报告时单独显示离线示例。手动导入只保留在当前页面内存中。
+- 市场概览默认读取随项目提供的 2026-12-16 快照。点击刷新才会向波兰央行请求[黄金克价](https://api.nbp.pl/api/cenyzlota/last/93/?format=json)与[美元汇率](https://api.nbp.pl/api/exchangerates/rates/a/usd/last/93/?format=json)，只使用日期相同的报价。每金衡盎司美元参考价等于 PLN/g × 31.1034768 ÷ PLN/USD。区间按报价条数计算，折线与新闻编号按报价日关联，不能推断因果。刷新仅影响当前页面，失败保留已有数据。
+- 文章是[世界黄金协会](https://www.gold.org/goldhub/gold-focus)的六篇选编，日期截至 2026-12-14。预先整理的双语解读可转入工作台，须用户自行确认才提交分析。外部行情请求不包含文档或报告。
+- 历史记录仍使用原有本地缓存。旧记录缺少结构化证据时可在历史中阅读，不计入汇总。
+
+视觉参考来自 [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) 中的 Apple、Linear、Stripe、OpenAI 四份社区分析。沿用 FinBrief 既有图标和字体。主要层次由留白、细边框、等宽数字和局部背景光区分，系统减少动态效果偏好和暂停按钮可关闭装饰动画。
 
 ## 阅读与核对
 

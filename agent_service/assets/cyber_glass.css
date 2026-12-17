@@ -543,3 +543,54 @@ html[data-finbrief=night] body,html[data-finbrief=night] .gradio-container{backg
  #icefin .mapTitle{font-size:10px;letter-spacing:.06em}
  #icefin .satellite .target span{max-width:100%}
 }
+
+@keyframes finAurora{to{transform:translate3d(-9%,5%,0) scale(1.09)}}
+@keyframes finEnter{from{opacity:.55;transform:translateY(4px)}}
+
+/* Four-page navigation and shared light treatment */
+#icefin .navtop{background:linear-gradient(112deg,#061122,#112845 76%,#0b1c34);box-shadow:0 1px 0 #92c9ff36}
+#icefin .prefs{display:flex;align-items:center;gap:9px}
+#icefin .navtop nav{gap:clamp(14px,2.2vw,34px)}
+#icefin .prefs .locale{display:none!important}
+#icefin .prefs :is(.langs,.tone){display:grid;grid-template-columns:repeat(2,1fr);position:relative;isolation:isolate;gap:0;padding:2px;border-radius:16px;background:#05162c80;border:1px solid #aed2ff38;box-shadow:0 1px #a0caff10}
+#icefin .prefs :is(.langs,.tone):before{content:'';z-index:-1;position:absolute;inset:2px auto 2px 2px;width:calc(50% - 2px);background:linear-gradient(140deg,#f3f9ff,#c8def7);border-radius:16px;box-shadow:inset 0 1px #fff8,0 1px 3px #01081730;transition:transform .32s cubic-bezier(.21,1.26,.42,1)}
+#icefin[lang=en] .langs:before,#icefin[data-tone=night] .tone:before{transform:translateX(100%)}
+#icefin .prefs button{font-size:12px;min-height:26px;height:26px;min-width:28px;padding:0 6px;color:#c0d3eb;font-weight:510;white-space:nowrap;border-radius:15px}
+#icefin .prefs button[aria-pressed=true]{background:none;box-shadow:none;color:#10243f;font-weight:625}
+#icefin .prefs .pauseFlow{font-size:13px;padding:0 4px}
+#icefin .prefs button:hover{color:white;background:#7da9ed20}
+#icefin .prefs button[aria-pressed=true]:hover{color:#0a4084}
+#icefin .views iframe{display:block;width:100%;height:calc(100dvh - 70px);border:0;animation:finEnter .28s ease both}
+#icefin .views iframe[hidden],#icefin.hasPanel .env{display:none!important}
+#icefin .env:before{content:'';position:absolute;inset:0;opacity:.038;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.81' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h140v140H0z'/%3E%3C/svg%3E");}
+#icefin .env:after{content:'';position:absolute;top:0;right:4%;width:48%;height:230px;pointer-events:none;filter:blur(28px);background:radial-gradient(ellipse,#419dff21,transparent 70%);animation:finAurora 18s ease-in-out infinite alternate}
+#icefin .env .glass{border-radius:18px;box-shadow:inset 0 1px 1px #fff5,0 7px 28px #163c6b0e}
+#icefin[data-tone=night] .env .glass{border-color:#9cceff36;box-shadow:inset 0 1px #d9eaff0f}
+#icefin .story p{line-height:1.85;max-width:76ch}
+#icefin .entry{font-variant-numeric:tabular-nums}
+#icefin .navtop button:focus-visible{outline:2px solid #91ceff;outline-offset:1px}
+#icefin.still *:before,#icefin.still *:after{animation:none!important;transition:none!important}
+@media(max-width:960px){
+ #icefin .navtop{flex-wrap:wrap;gap:0;padding:7px 14px 0}
+ #icefin .navtop nav{order:3;flex:0 0 100%;justify-content:center;gap:24px}
+ #icefin .navtop nav button{min-height:40px;font-size:13px}
+ #icefin .views iframe{height:calc(100dvh - 89px)}
+}
+@media(max-width:540px){
+ #icefin .navtop{padding-inline:8px}
+ #icefin .navtop nav{gap:4px;justify-content:space-between}
+ #icefin .navtop nav button{font-size:12px;letter-spacing:0;padding:0 2px}
+ #icefin .prefs{gap:3px}
+ #icefin .prefs button{font-size:11px;padding:0 4px;min-width:25px}
+ #icefin .navtop .brand{font-size:19px}
+ #icefin .brand i{zoom:.68}
+ #icefin[lang=en] .navtop nav button{font-size:11px}
+}
+@media(max-width:370px){
+ #icefin .navtop .brand{font-size:16px}
+ #icefin .brand i{zoom:.54}
+ #icefin .prefs button{padding:0 3px;min-width:24px}
+ #icefin .navtop nav{gap:0}
+ #icefin[lang=en] .navtop nav button{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){#icefin *,#icefin *:before,#icefin *:after{animation:none!important;transition:none!important}}
