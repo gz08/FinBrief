@@ -74,6 +74,11 @@ function combine() {
   aggregate();
 }
 // Scope evidence IDs to a single document before folding repeated triples.
+function showMethod(){
+  popup(tr('统计口径','Methodology'),tr(
+    '按原文去重，实体按原名合并。相同的主体、关系和客体合并为一条关系。每段只计首个有效情绪标签。D 表示文档，S 表示原文片段。',
+    'Reports are deduplicated by source text. Names and relationship triples use exact matches. Each passage contributes its first valid sentiment. D identifies a document and S a passage.'));
+}
 function aggregate() {
   active = scope.selectedIndex > 0 ? [docs[scope.selectedIndex - 1]] : docs;
   loadReport({
@@ -83,8 +88,9 @@ function aggregate() {
       id: 'D' + (docs.indexOf(d) + 1) + '·' + x.id
     })))
   });
-  source.innerHTML = '<span class="pill">' + (!docs.length ? tr('暂无记录', 'No reports') : offline ? tr('离线示例 · 模拟分析', 'Demo · simulated') : tr('本地汇总', 'Local reports')) + '</span>' + active.length + tr(' 篇 · 按原文去重', active.length === 1 ? ' report · deduplicated by text' : ' reports · deduplicated by text') + (skipped ? ' · ' + skipped + tr(' 篇模拟或旧记录已排除', ' mock or legacy reports excluded') : '') + (readError ? tr(' · 历史读取失败', ' · History unavailable') : '');
-  info.innerHTML = tr('按实体原名合并 · 导入仅在当前标签页有效', 'Exact entity names · imports stay in this tab') + ' <button class="link" onclick="imports=[];combine()">' + tr('清除导入', 'Clear imports') + '</button>';
+  source.innerHTML = '<span class="pill">' + (!docs.length ? tr('暂无记录', 'No reports') : offline ? tr('模拟示例', 'Demo data') : tr('本地汇总', 'Local reports')) + '</span>' + (skipped ? ' · ' + skipped + tr(' 篇模拟或旧记录已排除', ' mock or legacy reports excluded') : '') + (readError ? tr(' · 历史读取失败', ' · History unavailable') : '');
+  info.innerHTML = '<button class="link" onclick="showMethod()">'+tr('统计口径','Methodology')+'</button>'+
+    (imports.length ? tr('仅本页有效','This tab only')+' <button class="link" onclick="imports=[];combine()">'+tr('清除导入','Clear imports')+'</button>' : '');
   bar.innerHTML = active.map(d => '<button class="link" onclick="brief(' + docs.indexOf(d) + ')">D' + (docs.indexOf(d) + 1) + ' · ' + esc(d.name) + ' ↗</button>').join('');
 }
 function showBrief() {
@@ -157,7 +163,7 @@ function loadReport(d) {
   edges = [...map.values()];
   entities = [...new Set(data.flatMap(x => x.e))];
   let paths = ['M5 3H15L20 8V21H5ZM14 3V9H20M8 13H17M8 17H15', 'M3 21H21M5 21V5L14 3V21M14 9H19V21M8 8H11M8 12H11M8 16H11', 'M6 10L16 5M6 14L16 19M6 12a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0M22 5a3 3 0 1 1-6 0a3 3 0 1 1 6 0M22 19a3 3 0 1 1-6 0a3 3 0 1 1 6 0', 'M4 3H18V10M4 3V21H11M7 8H15M7 12H11M12 17L15 20L22 12'];
-  metrics.innerHTML = [tr('研究文档', 'Documents'), tr('识别主体', 'Entities'), tr('有向关系', 'Relations'), tr('证据片段', 'Evidence')].map((n, i) => '<button>' + n + '<strong>' + [active.length, entities.length, edges.length, a.length][i] + '</strong><svg viewBox="0 0 24 24"><path d="' + paths[i] + '"/></svg></button>').join('');
+  metrics.innerHTML = [tr('文档', 'Documents'), tr('实体', 'Entities'), tr('关系', 'Relations'), tr('证据', 'Evidence')].map((n, i) => '<button>' + n + '<strong>' + [active.length, entities.length, edges.length, a.length][i] + '</strong><svg viewBox="0 0 24 24"><path d="' + paths[i] + '"/></svg></button>').join('');
   [...metrics.children].forEach((b, i) => b.onclick = [showBrief, listEntities, () => showRows(tr('金融关系', 'Relationships'), data.filter(x => x.r.length)), () => showRows(tr('全部原文', 'All evidence'), data)][i]);
   heads.replaceChildren(...[...new Set(edges.map(z => z.head))].map(h => new Option(h, h)));
   heads.hidden = !edges.length;
@@ -172,7 +178,7 @@ function loadReport(d) {
       stops.push(colors[i] + ' ' + at + '% ' + (at += v) + '%');
       return '<button class="mood" ' + (!c ? 'disabled' : '') + ' onclick="pick(' + i + ')"><i style="background:' + colors[i] + '"></i>' + names[i] + '<b>' + c + '</b><small>' + (n ? Math.round(v) + '%' : '—') + '</small></button>';
     }).join('');
-  sent.innerHTML = '<div class="sent"><div class="ring" style="background:' + (n ? 'conic-gradient(' + stops.join(',') + ')' : 'var(--line)') + '"><div><b>' + n + '</b><small>' + tr('已分类片段', 'Classified') + '</small></div></div><div>' + buttons + '</div></div><div class="foot">' + tr('每片段取首个有效标签', 'First valid label per passage') + '<button class="link" onclick="pick(-1)">' + tr('全部片段', 'All') + ' ↘</button></div>';
+  sent.innerHTML = '<div class="sent"><div class="ring" style="background:' + (n ? 'conic-gradient(' + stops.join(',') + ')' : 'var(--line)') + '"><div><b>' + n + '</b><small>' + tr('已分类片段', 'Classified') + '</small></div></div><div>' + buttons + '</div></div><div class="foot">' + tr('按片段统计', 'By passage') + '<button class="link" onclick="pick(-1)">' + tr('全部片段', 'All') + ' ↘</button></div>';
   filter.replaceChildren(...[tr('全部情绪', 'All sentiments'), ...names].map(x => new Option(x)));
   filter.onchange = ledger;
   ledger();
@@ -186,7 +192,7 @@ function graph(p) {
     return;
   }
   let ys = b.map((_, i) => 100 * (i + .5) / b.length);
-  network.innerHTML = '<div class="map" style="height:205px"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + ys.map(y => ['', ' trace'].map(c => '<path class="wire' + c + '" d="M30 50 C46 50 44 ' + y + ' 60 ' + y + '"/>').join('')).join('') + '</svg><button class="node" onclick="showRows(heads.value,data.filter(x=>x.r.some(z=>z.head===heads.value)))"><small>SUBJECT</small>' + esc(heads.value) + '</button>' + b.map((z, i) => '<button class="edge" style="top:' + ys[i] + '%" onclick="edge(' + edges.indexOf(z) + ')"><span><small>' + esc(rel(z.relation)) + ' →</small>' + esc(z.tail) + '</span><em>' + esc(z.refs[0].id) + (z.refs.length > 1 ? ' +' + (z.refs.length - 1) : '') + '</em></button>').join('') + '</div><div class="foot">' + a.length + '' + tr(' 条有向关系 · 点击核对原文', ' links · Select to verify') + '' + (a.length > 3 ? '<button class="link" onclick="graph((page+1)%' + Math.ceil(a.length / 3) + ')">' + tr('切换分组', 'Next') + ' →</button>' : '<button class="link" onclick="listEntities()">' + tr('主体追踪', 'Entities') + ' ↗</button>') + '</div>';
+  network.innerHTML = '<div class="map" style="height:205px"><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + ys.map(y => ['', ' trace'].map(c => '<path class="wire' + c + '" d="M30 50 C46 50 44 ' + y + ' 60 ' + y + '"/>').join('')).join('') + '</svg><button class="node" onclick="showRows(heads.value,data.filter(x=>x.r.some(z=>z.head===heads.value)))"><small>SUBJECT</small>' + esc(heads.value) + '</button>' + b.map((z, i) => '<button class="edge" style="top:' + ys[i] + '%" onclick="edge(' + edges.indexOf(z) + ')"><span><small>' + esc(rel(z.relation)) + ' →</small>' + esc(z.tail) + '</span><em>' + esc(z.refs[0].id) + (z.refs.length > 1 ? ' +' + (z.refs.length - 1) : '') + '</em></button>').join('') + '</div><div class="foot">' + a.length + '' + tr(' 条关系', a.length===1?' link':' links') + '' + (a.length > 3 ? '<button class="link" onclick="graph((page+1)%' + Math.ceil(a.length / 3) + ')">' + tr('切换分组', 'Next') + ' →</button>' : '<button class="link" onclick="listEntities()">' + tr('主体追踪', 'Entities') + ' ↗</button>') + '</div>';
 }
 function pick(i) {
   filter.selectedIndex = i + 1;
@@ -293,11 +299,11 @@ function prefs(lang, night, stop) {
   filter.setAttribute('aria-label', tr('情绪筛选', 'Filter by sentiment'));
   heads.setAttribute('aria-label', tr('关系主体', 'Relationship subject'));
   modal.querySelector('button').setAttribute('aria-label', tr('关闭', 'Close'));
-  q('h1').textContent = tr('金融研究概览', 'Research overview');
-  q('.primary').textContent = tr('↑　批量导入 JSON', '↑ Import JSON files');
-  q('.actions button:last-child').textContent = tr('阅读简报 ↗', 'Read briefs ↗');
-  q('.grid .link').textContent = tr('溯源 ↗', 'Sources ↗');
-  document.querySelectorAll('main h2').forEach((h, i) => h.innerHTML = (en ? ['Entity network', 'Sentiment', 'Research evidence'] : ['金融关系网络<small>Entity Network</small>', '文本情绪<small>Sentiment</small>', '研究证据<small>Evidence Ledger</small>'])[i]);
+  q('h1').textContent = tr('研究概览', 'Research overview');
+  q('.primary').textContent = tr('↑　导入 JSON', '↑ Import JSON files');
+  q('.actions button:last-child').textContent = tr('阅读简报', 'Read briefs');
+  q('.grid .link').textContent = tr('溯源', 'Sources');
+  document.querySelectorAll('main h2').forEach((h, i) => h.innerHTML = (en ? ['Entity network', 'Sentiment', 'Research evidence'] : ['关系网络<small>Entity Network</small>', '情绪分布<small>Sentiment</small>', '研究证据<small>Evidence Ledger</small>'])[i]);
   if (changed) combine();
   resize();
 }

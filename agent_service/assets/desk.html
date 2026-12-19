@@ -20,16 +20,16 @@
    <canvas class="surface" aria-hidden="true"></canvas>
    <div class="tagline"><span></span>FINBRIEF <b>/</b> RESEARCH DESK</div>
    <h1>读懂金融原文，<em>核对每条结论</em></h1>
-   <div class="smallline">英文文档　/　四维分析　/　中文研究简报</div>
+   <div class="smallline">从英文原文到可溯源的中文简报</div>
   <div class="orbitkeys" role="group" aria-label="原文片段快速定位"></div>
   </section>
   <section class="archive glass" hidden>
    <div class="archivebar">
-    <input type="search" aria-label="搜索报告标题" placeholder="仅搜索报告标题" autocomplete="off">
-    <button class="neutral" data-open="recent">刷新</button>
-    <button class="neutral danger" data-bulk disabled>批量删除</button>
+    <input type="search" aria-label="搜索报告标题" placeholder="搜索报告标题…" autocomplete="off">
+    <button class="neutral" data-open="recent" aria-label="刷新" title="刷新">↻</button>
+    <button class="neutral danger" data-bulk hidden disabled>批量删除</button>
    </div>
-   <div class="archivebar"><label><input type="checkbox" data-every> 全选筛选结果</label>
+   <div class="archivebar"><label><input type="checkbox" data-every> 全选当前结果</label>
     <span class="total" role="status"></span></div>
    <div class="entries"></div>
   </section>
@@ -55,33 +55,34 @@
 <path d="M54 82L63 70L70 74L81 59" stroke="#367be4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <rect class="seal" x="6" y="56" width="45" height="26" rx="6" fill="#dc4656"/><text id="format" x="28.5" y="74" text-anchor="middle" fill="white" font-size="14" font-weight="650">PDF</text></svg>
       </span>
-      <strong>拖入文档，或点击选择</strong>
-      <small>文字版 PDF 或 DOCX · 扫描件请先 OCR</small>
+      <strong>拖入或选择文档</strong>
+      <small>PDF · DOCX</small><span class="ocrHint">扫描件请先做文字识别</span>
      </button>
      <label class="paste" hidden>英文金融原文
-      <textarea id="fb-text" rows="7" placeholder="粘贴英文标题、新闻或财报正文…"></textarea>
+      <textarea id="fb-text" rows="7" placeholder="粘贴英文新闻或财报…"></textarea>
      </label>
-     <div class="lenshead"><button class="link" data-open="fill">填入英文案例</button><button class="link" data-open="clear">清空材料</button></div>
+     <div class="lenshead"><button class="link" data-open="fill">填入示例</button><button class="link" data-open="clear">清空</button></div>
     </div>
     <div class="settings">
-     <h2>生成中文研究简报</h2>
+     <h2>生成研究简报</h2>
      <div class="tasks">
        <button type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H22M8 12H20M8 19H17M2 5h1M2 12h1M2 19h1"/></svg><span>标题</span></button>
        <button type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12H6L10 3L14 21L18 12H23"/></svg><span>情绪</span></button>
        <button type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7L12 2L22 7L12 12Z M2 12L12 17L22 12 M2 17L12 22L22 17"/></svg><span>实体</span></button>
        <button type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11L16 6M7 13L16 18 M7 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0 M22 5a3 3 0 1 1-6 0a3 3 0 1 1 6 0 M22 19a3 3 0 1 1-6 0a3 3 0 1 1 6 0"/></svg><span>关系</span></button>
      </div>
-     <p class="tasknote" aria-live="polite">逐段分析情绪、实体和关系，支持黄金标题属性判断。点击简报编号可核对英文原文。</p>
+     <p class="tasknote" aria-live="polite"></p>
      <details>
-      <summary>黄金标题与分析属性　·　可选</summary>
-      <label>标题须原样摘自正文<input id="fb-title" type="text" placeholder="留空时自动检测首行"></label>
+      <summary>高级设置</summary>
+      <label>黄金标题（原文）<input id="fb-title" type="text" placeholder="留空时自动检测首行"></label>
       <label>分析问题<select id="fb-attr"><!--ATTRIBUTES--></select></label>
      </details>
-     <small>检查材料只在本地进行。确认分析后，原文将发往学校模型和 DeepSeek，多段综合可能产生多次费用。原文和报告保存在本机。</small>
+     <small class="checkHint">仅本地检查 · 分析可能收费</small>
+     <small class="costHint" hidden>确认分析后，原文将发送至学校模型和 DeepSeek，可能多次计费。原文和简报保存在本机。</small>
    <div class="meter" hidden><div></div></div>
    <div class="feedback" role="status" aria-live="polite"></div>
    <div class="actions"><button class="neutral back" hidden>返回简报</button><button class="neutral reopen" hidden>打开原报告</button><button class="primary submit" disabled>检查材料</button>
-    <button class="link" data-open="demo">打开离线示例 ↗</button>
+    <button class="link" data-open="demo">离线示例 ↗</button>
    </div>
     </div>
    </div>
@@ -108,7 +109,7 @@
    </aside>
   </div>
   <div class="endline">
-   <div class="motion"><details class="speedMenu"><summary>动效速度</summary><div><input aria-label="动效速度" id="flowSpeed" type="range" min="5" max="100" step="5" value="35"><output for="flowSpeed">0.35×</output></div></details><button type="button" class="freeze">暂停动效</button></div><div class="footstatus"><span class="dot"></span> 模型连接未检查</div><button data-open="record">查看处理记录 <span>↗</span></button></div>
+   <div class="motion"><details class="speedMenu"><summary>动效速度</summary><div><input aria-label="动效速度" id="flowSpeed" type="range" min="5" max="100" step="5" value="35"><output for="flowSpeed">0.35×</output></div></details><button type="button" class="freeze" hidden>暂停动效</button></div><div class="footstatus"><span class="dot"></span> 模型连接未检查</div><button data-open="record">查看处理记录 <span>↗</span></button></div>
   <dialog class="popup glass" aria-labelledby="icefin-dialog"><div class="lenshead"><h2 id="icefin-dialog"></h2><button class="x" aria-label="关闭" data-close>×</button></div><div class="popcopy"></div></dialog>
  </div>
 </div>

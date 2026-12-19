@@ -19,7 +19,7 @@
 
 ## 阅读与核对
 
-四页统一使用冰银界面和深色导航，保留语言与动效控制。旧版深蓝偏好和链接参数不再改变外观。品牌图直接使用确认版 PNG。拉丁字形使用随项目分发的 Google Sans Flex（授权见 assets/OFL.txt），中文使用系统字体。
+四页统一使用冰银界面和深色导航，保留语言与动效控制。旧版深蓝偏好和链接参数不再改变外观。品牌图直接使用确认版 PNG。拉丁字形使用随项目分发的 Google Sans Flex（授权见 assets/OFL.txt），中文使用随项目分发的 [Noto Sans SC](agent_service/assets/NotoSansSC.ttf) 可变字体（[Google Fonts 来源](https://github.com/google/fonts/tree/main/ofl/notosanssc)，[SIL OFL 1.1](agent_service/assets/NotoSansSC-OFL.txt)）。两种字体均由本机服务提供，不需要安装字体或访问外部字体服务。
 
 在 [assets](agent_service/assets) 中，desk.html 定义工作台，cyber_glass.css 控制材质、容器断点和减少动效偏好，optics.js 绘制装饰性金融曲面和刻度，locale.js 管理中英文界面，desk.js 负责选择、过滤和溯源。小屏将左右栏收进阅读顺序，点引用定位到证据。图谱只绘制实际返回的有向三元组，按主体查看，同一三元组聚合所有片段编号。无法定位的编号显示警示；编号存在也需要人工核查语义。
 

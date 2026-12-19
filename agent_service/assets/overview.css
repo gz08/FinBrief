@@ -1,8 +1,8 @@
 @import url("/finbrief-assets/lightfield.css");
-@font-face{font-family:F;src:url(/finbrief-assets/GoogleSansFlex.ttf)}
+
 
 *{box-sizing:border-box}
-body{--ink:#0c2447;--mut:#516984;--blue:#0656d8;--line:#91afd650;--card:#ffffff98;--bg:#e6f0fc;--soft:#ecf5ff;--green:#007c72;--red:#be3956;margin:0;color:var(--ink);font:14px F,"Microsoft YaHei",sans-serif;background:radial-gradient(ellipse at 18% 0%,#ffffffaa,transparent 58%),linear-gradient(120deg,transparent 50%,#70adff24),var(--bg);min-height:100vh;font-variant-numeric:tabular-nums}
+body{--ink:#0c2447;--mut:#516984;--blue:#0656d8;--line:#91afd650;--card:#ffffff98;--bg:#e6f0fc;--soft:#ecf5ff;--green:#007c72;--red:#be3956;margin:0;color:var(--ink);font:14px FinSans,"Microsoft YaHei",sans-serif;background:radial-gradient(ellipse at 18% 0%,#ffffffaa,transparent 58%),linear-gradient(120deg,transparent 50%,#70adff24),var(--bg);min-height:100vh;font-variant-numeric:tabular-nums}
 
 body.dark{--ink:#e7f2ff;--mut:#a4bed9;--blue:#76bcff;--line:#88b8ff36;--card:#102a47bd;--bg:#06172c;--soft:#193754;--green:#50dcca;--red:#ff90a4;background:radial-gradient(ellipse at 72% 5%,#133e70,transparent 60%),var(--bg)}
 
@@ -34,7 +34,7 @@ h2 small{margin-left:10px;font-weight:480;letter-spacing:.3px}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:17px 0}
 .metrics button{text-align:left;padding:4px 12%;border-radius:0;position:relative}
 .metrics button+button{border-left:1px solid var(--line)}
-.metrics strong{font:540 36px F;display:block;margin-top:3px}
+.metrics strong{font:540 36px FinSans;display:block;margin-top:3px}
 .metrics svg{position:absolute;width:44px;right:13%;top:16%;stroke:var(--blue);fill:none;stroke-width:1.35;background:linear-gradient(140deg,#87c3ff40,#7caeff12);border-radius:14px;padding:10px;box-shadow:inset 0 1px 2px #fff9}
 
 .grid{display:grid;grid-template-columns:1.65fr 1fr;gap:20px;margin:20px 0}
@@ -52,10 +52,10 @@ h2 small{margin-left:10px;font-weight:480;letter-spacing:.3px}
 .edge span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .edge:hover{background:var(--soft);border-color:#418cff}
 .edge small{display:block;margin-bottom:3px}
-.edge em{font:530 12px F;color:var(--blue)}
+.edge em{font:530 12px FinSans;color:var(--blue)}
 .ring{margin:auto;width:146px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;box-shadow:0 8px 22px #226ac820;transition:.4s}
 .ring>div{background:var(--soft);width:73%;height:73%;border-radius:50%;display:grid;place-content:center;text-align:center}
-.ring b{font:560 36px F}
+.ring b{font:560 36px FinSans}
 .sent{display:grid;grid-template-columns:45% 55%;align-items:center;min-height:220px}
 .mood{display:flex;width:100%;gap:10px;align-items:center;padding:13px 8px}
 .mood i{width:9px;height:9px;border-radius:3px}

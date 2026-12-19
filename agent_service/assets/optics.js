@@ -2,17 +2,23 @@
 function drawOptics(root,$,all){
 const canvas=$('.surface'),ctx=canvas.getContext('2d'),glass=$('.welcome');
 const slider=$('#flowSpeed'),freeze=$('.freeze'),media=matchMedia('(prefers-reduced-motion: reduce)');
+let preview=-1;
 let speed=.35,paused=media.matches,visible=true,night=false,focus=-1;
 const buttons=all('.tasks button'),note=$('.tasknote'),defaultNote=note.textContent.trim();
-const notes=['判断黄金标题是否提及指定属性。','识别各片段的正向、中性或负向表达。','定位原文中的企业、人物与地点。','提取主体、关系和客体，可在图谱中核对来源。'];
+const notes=['检查黄金标题中的指定信息','按片段识别正面、中性或负面情绪','定位企业、人物和地点','提取关系并关联原文'];
 function refresh(){
-  note.textContent=ui(notes[focus]||defaultNote);
+  note.textContent=ui(notes[preview>=0?preview:focus]||defaultNote);
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===focus)));
   freeze.textContent=ui(paused?'开启动效':'暂停动效');
   root.classList.toggle('still',paused);
   if(paused)draw();else start();
 }
-buttons.forEach((b,i)=>b.onclick=()=>{focus=focus===i?-1:i;refresh()});
+buttons.forEach((b,i)=>{
+  b.onclick=()=>{focus=focus===i?-1:i;refresh()};
+  b.onpointerenter=e=>{if(e.pointerType==='mouse'){preview=i;refresh()}};
+  b.onfocus=()=>{if(b.matches(':focus-visible')){preview=i;refresh()}};
+  b.onpointerleave=b.onblur=()=>{preview=-1;refresh()};
+});
 freeze.onclick=()=>{paused=!paused;refresh()};
 function rate(){
   speed=Number(slider.value)/100;

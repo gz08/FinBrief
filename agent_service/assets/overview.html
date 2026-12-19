@@ -1,10 +1,10 @@
 <!doctype html><html data-fin-view lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FinBrief · 研究概览</title>
 <link rel="stylesheet" href="overview.css"><link rel="stylesheet" href="panels.css">
 <canvas aria-hidden="true"></canvas>
-<main><header><div><div class="label">—　FINANCIAL INTELLIGENCE</div><h1>金融研究概览</h1><div id="source"></div></div><div class="actions"><select id="scope" aria-label="Documents"></select><button class="primary" onclick="file.click()">↑　导入分析 JSON</button><input id="file" multiple type="file" hidden accept=".json"><button class="outline" style="background:var(--soft)" onclick="showBrief()">阅读简报 ↗</button></div></header>
+<main><header><div><div class="label">—　FINANCIAL INTELLIGENCE</div><h1>研究概览</h1><div id="source"></div></div><div class="actions"><select id="scope" aria-label="Documents"></select><button class="primary" onclick="file.click()">↑　导入分析 JSON</button><input id="file" multiple type="file" hidden accept=".json"><button class="outline" style="background:var(--soft)" onclick="showBrief()">阅读简报</button></div></header>
 <div id="metrics" class="panel metrics"></div>
-<div class="grid"><div class="panel"><section><h2>金融关系网络<small>Entity Network</small></h2><select id="heads" aria-label="关系主体"></select></section><div id="network"></div></div>
-<div class="panel"><section><h2>文本情绪<small>Sentiment</small></h2><button class="link" onclick="showRows('情绪证据',data.filter(x=>x.m))">溯源 ↗</button></section><div id="sent"></div></div></div>
+<div class="grid"><div class="panel"><section><h2>关系网络<small>Entity Network</small></h2><select id="heads" aria-label="关系主体"></select></section><div id="network"></div></div>
+<div class="panel"><section><h2>情绪分布<small>Sentiment</small></h2><button class="link" onclick="showRows('情绪证据',data.filter(x=>x.m))">溯源</button></section><div id="sent"></div></div></div>
 <div class="panel ledger"><section><h2>研究证据<small>Evidence Ledger</small></h2><select id="filter" aria-label="情绪筛选"></select></section><div id="bar"></div><div id="rows"></div></div>
 <footer id="info"></footer></main>
 <dialog id="modal"><section><h2 id="titleBox"></h2><button onclick="modal.close()" aria-label="关闭">✕</button></section><div id="details"></div></dialog>

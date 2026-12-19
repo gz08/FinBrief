@@ -46,3 +46,33 @@
 @media (forced-colors:active){
  #icefin .env .mast h1 em{background:none!important;color:CanvasText!important}
 }
+
+/* Serve both variable faces from the same local asset directory. */
+@font-face{
+ font-family:FinSans;
+ src:url("./GoogleSansFlex.ttf") format("truetype");
+ font-weight:100 1000;
+ font-display:swap;
+}
+@font-face{
+ font-family:BriefHan;
+ src:url("./NotoSansSC.ttf") format("truetype");
+ font-display:swap;
+ font-weight:100 900;
+ unicode-range:U+2E80-9FFF,U+F900-FAFF,U+FF00-FFEF;
+}
+#icefin,html[data-fin-view] body{
+ --han:BriefHan,"PingFang SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+ font-optical-sizing:auto;
+ font-kerning:normal;
+}
+html[data-fin-view] body{font-family:FinSans,var(--han)}
+html[data-fin-view] header h1{font-weight:590;letter-spacing:-.035em;line-height:1.22}
+html[data-fin-view] h2{font-weight:560;letter-spacing:-.022em}
+html[data-fin-view] :is(.label,.eyebrow){font-size:11px;letter-spacing:.16em;font-weight:560}
+html[data-fin-view] :is(.quote,.stats b,.prices b,.metrics strong,.ring b){font-variant-numeric:tabular-nums lining-nums;font-weight:490}
+html[data-fin-view] .quote{letter-spacing:-.038em}
+html[data-fin-view] :is(.meta,time,.axis,.record b:first-child){font-family:FinSans,var(--han);font-variant-numeric:tabular-nums;letter-spacing:.015em}
+html[data-fin-view] :is(.record,.mood,.item strong){font-weight:450}
+html[data-fin-view] :is(.actions button,.tabs button,select){font-weight:500}
+html[data-fin-view][lang=en] header h1{font-weight:540;letter-spacing:-.045em}

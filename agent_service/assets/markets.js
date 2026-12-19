@@ -133,13 +133,13 @@ function render() {
   focusURL = selected?.url || '';
   const stale = Object.entries(streams).filter(([_, s]) => s.stale).map(([name]) => name);
   const stamp = Object.values(streams).map(s => s.checked).filter(Boolean).sort().at(-1);
-  const note = pending ? L('同步中', 'Syncing') : error ? L('请求失败 · 保留缓存', 'Offline · cached') : stale.length ? stale.join(' / ') + L(' 暂不可用', ' unavailable') : L('每 15 分钟更新', '15 min updates');
+  const note = pending ? L('同步中', 'Syncing') : error ? L('请求失败 · 保留缓存', 'Offline · cached') : stale.length ? stale.join(' / ') + L(' 暂不可用', ' unavailable') : '';
   const unit = usd ? 'USD / troy oz' : 'PLN / g';
   main.innerHTML = `
   <header><div><div class="eyebrow"><i></i> FINBRIEF　/　METALS</div>
   <h1>${L('黄金市场', 'Gold market')}<span>AU</span></h1></div>
-  <div class="right"><small>${note}<br>${stamp ? stamp.slice(0, 16).replace('T', ' ') + ' UTC' : ''}</small>
-  <button class="refresh" onclick="refresh()" ${refreshing || pending ? 'disabled' : ''} aria-label="${L('刷新新闻与日价', 'Refresh feeds')}">↻</button></div></header>
+  <div class="right"><small>${note ? note+'<br>' : ''}${stamp ? stamp.slice(0, 16).replace('T', ' ') + ' UTC' : ''}</small>
+  <button class="refresh" title="${L('刷新 · 每 15 分钟自动更新', 'Refresh · Auto-updates every 15 min')}" onclick="refresh()" ${refreshing || pending ? 'disabled' : ''} aria-label="${L('刷新新闻与日价', 'Refresh feeds')}">↻</button></div></header>
   <div class="terminal">
     <section class="book">
       <div class="row"><div class="instrument"><i></i>${L('黄金参考价', 'Gold reference')} <small>NBP　·　${last.d}</small></div>
@@ -148,8 +148,8 @@ function render() {
       <div class="row"><span class="delta ${change >= 0 ? 'up' : 'down'}">${sign + fmt(change)}　${sign + (100 * change / v[0]).toFixed(2)}% <small>${L('区间', 'Period')}</small></span>
       <div class="tabs">${[20, 40, 60, 90].map(n => `<button aria-pressed="${n === days}" onclick="days=${n};render()">${n}</button>`).join('')}<small>${L('期', 'obs.')}</small></div></div>
       <div class="chart"></div>
-      <div class="axis"><span>◆　${L('新闻发布日 · 点击定位', 'Publication dates · select a marker')}</span><span>${feed.state === 'ok' ? L('日价已核对', 'Daily series checked') : feed.state === 'error' ? L('刷新失败 · 缓存', 'Refresh failed · cached') : L('日价快照', 'Snapshot')}</span></div>
-      <div class="stats">${[Math.max(...v), Math.min(...v), v.reduce((a, b) => a + b) / v.length].map((n, i) => `<div><small>${[L('区间高点', 'High'), L('区间低点', 'Low'), L('平均值', 'Average')][i]}</small><b>${fmt(n)}</b></div>`).join('')}</div>
+      <div class="axis"><span>◆　${L('新闻事件', 'News dates')}</span><span>${feed.state === 'ok' ? L('日价已更新', 'Daily price updated') : feed.state === 'error' ? L('刷新失败 · 缓存', 'Refresh failed · cached') : L('日价快照', 'Snapshot')}</span></div>
+      <div class="stats">${[Math.max(...v), Math.min(...v), v.reduce((a, b) => a + b) / v.length].map((n, i) => `<div><small>${[L('最高', 'High'), L('最低', 'Low'), L('均价', 'Average')][i]}</small><b>${fmt(n)}</b></div>`).join('')}</div>
     </section>
     <aside><div class="row"><h2>${L('市场动态', 'Market wire')} <small>${news.length}</small></h2>
       <select aria-label="${L('新闻来源', 'Publisher')}" onchange="source=this.value;focusURL='';render();$('.feed').scrollTop=0">${['', 'FXStreet', 'Gold-Eagle'].map(k => `<option value="${k}" ${k === source ? 'selected' : ''}>${k || L('全部来源', 'All sources')}</option>`).join('')}</select></div>
@@ -157,7 +157,7 @@ function render() {
     </aside>
     ${selected ? detail(selected) : ''}
   </div>
-  <footer><span>${L('新闻时间为 UTC。日价仅按同日对齐，不代表因果。', 'UTC publication dates. Same-day alignment does not imply causation.')}</span>
+  <footer><span>${L('UTC · 同日价格不代表因果关系。', 'UTC · Same-day prices do not imply causation.')}</span>
   <a target="_blank" rel="noopener noreferrer" href="https://api.nbp.pl/en.html">NBP · ${L('美元价按同日汇率折算', 'USD converted at same-day rates')} ↗</a></footer>`;
   chart();
   $('.feed').scrollTop = before;
@@ -173,7 +173,7 @@ function detail(e) {
  <a target="_blank" rel="noopener noreferrer" href="${esc(e.url)}">${L('阅读原文', 'View source')} ↗</a></article>
  <div class="insight"><div class="meta">✧　FINBRIEF AI</div>
  ${brief ? `<p>${esc(brief)}</p>` : ''}<div class="prices">${[-1, 0, 1].map((j, i) => `<div><small>${[L('上一期', 'Previous'), L('发布日', 'Published'), L('下一期', 'Next')][i]}</small><b>${e.k >= 0 && points[e.k + j] ? fmt(points[e.k + j].v) : '—'}</b></div>`).join('')}</div>
- <div class="row"><small>${brief ? L('工作台分析结果', 'Workspace result') : L('仅传入标题与摘录，确认后分析', 'Review the headline and excerpt before submission')}</small><button class="primary" onclick="transfer()">${L('送至工作台', 'Analyze in desk')} ↗</button></div>
+ <div class="row"><small>${brief ? L('工作台分析结果', 'Workspace result') : L('标题与摘录 · 确认后分析', 'Review headline and excerpt first')}</small><button class="primary" onclick="transfer()">${L('分析新闻', 'Analyze in workspace')} ↗</button></div>
  </div></section>`;
 }
 function choose(i, fromPlot = false) {

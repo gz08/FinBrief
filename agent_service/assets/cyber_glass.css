@@ -381,7 +381,7 @@ html[data-finbrief=night] body,html[data-finbrief=night] .gradio-container{backg
 @container desk (max-width:750px){#icefin .entry{grid-template-columns:20px 1fr}#icefin .entry .archivebar{grid-column:1/-1;gap:6px}}
 
 /* Glacier Fusion */
-@font-face{font-family:FinSans;src:url(/finbrief-assets/GoogleSansFlex.ttf) format('truetype');font-weight:100 1000;font-display:swap}
+
 #icefin{--font:FinSans,"Segoe UI","Microsoft YaHei UI",sans-serif;--title:var(--font);font-family:var(--font);font-variation-settings:"ROND" 70}
 #icefin .navtop{background:linear-gradient(110deg,#010715 27%,#0e203c)}
 #icefin .navtop .brand{display:flex;align-items:center;gap:7px;color:#f5f9ff;font:620 29px/1 FinSans,"Segoe UI",sans-serif;font-variation-settings:"ROND" 85,"opsz" 40;letter-spacing:-.05em}
@@ -459,7 +459,7 @@ html[data-finbrief=night] body,html[data-finbrief=night] .gradio-container{backg
 
 #icefin .orbitkeys .ref{background:var(--chip);font:500 12px var(--num);color:var(--accent);border-radius:7px;border:1px solid var(--tint)}
 #icefin .orbitkeys .ref[aria-pressed=true]{color:white;background:#185fc8}
-#icefin .mast:after{content:"期限曲线 · 示意";position:absolute;top:12px;left:53%;font:500 11px FinSans,"Microsoft YaHei UI",sans-serif;letter-spacing:.08em;color:var(--mid)}
+#icefin .mast:after{content:"期限曲线 · 示意";position:absolute;top:12px;left:53%;font:500 11px var(--font);letter-spacing:.08em;color:var(--mid)}
 #icefin:lang(en) .mast:after{content:"ILLUSTRATIVE CURVE"}
 #icefin .material .lenshead{margin-top:12px}
 #icefin .navtop .brand{font-weight:560;letter-spacing:-.042em;font-variation-settings:"ROND" 44,"opsz" 34}
@@ -497,7 +497,7 @@ html[data-finbrief=night] body,html[data-finbrief=night] .gradio-container{backg
 }
 
 /* Issuer research view */
-#icefin .mapTitle{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px;color:var(--accent);font:600 11px FinSans;letter-spacing:.16em}
+#icefin .mapTitle{display:flex;align-items:center;justify-content:space-between;margin:16px 0 8px;color:var(--accent);font:600 11px var(--font);letter-spacing:.16em}
 #icefin .mapTitle .mapZoom{font:500 13px var(--font);padding:7px 11px;background:var(--chip);border:1px solid var(--tint);border-radius:9px}
 #icefin .mapBar{background:linear-gradient(108deg,#3679d817,#85d7ff08);border:1px solid var(--tint);border-radius:12px;padding:10px 6px;gap:4px}
 #icefin .mapBar span{display:flex;align-items:center;justify-content:center;flex:1;gap:8px;color:var(--mid);font-size:12px;text-align:center}
@@ -720,3 +720,40 @@ html[data-finbrief=night] body,html[data-finbrief=night] .gradio-container{backg
  #icefin .archive .archivebar{gap:8px}
 }
 #icefin.still .env .haze:before{animation:none}
+
+#icefin[data-tone=day]{
+ --font:FinSans,var(--han);
+ --title:var(--font);
+ font-variation-settings:"ROND" 28;
+}
+#icefin .navtop nav button{font-weight:500;letter-spacing:.01em}
+#icefin .env .mast h1{font-weight:600;letter-spacing:-.035em;line-height:1.24}
+#icefin:lang(en) .env .mast h1{font-weight:540;letter-spacing:-.045em}
+#icefin .env .tagline{font-weight:550;letter-spacing:.16em}
+#icefin .env .smallline{font-weight:420;line-height:1.6}
+#icefin .env .settings h2{font-weight:570;font-size:clamp(22px,1.85vw,28px);letter-spacing:-.03em}
+#icefin .env .drop strong{font-weight:550;letter-spacing:-.015em}
+#icefin .env .drop small{font:480 13px var(--font);letter-spacing:.045em}
+#icefin .env .drop .ocrHint{opacity:0;font-size:12px;line-height:1.3;color:var(--mid);transition:opacity .18s}
+#icefin .drop:is(:hover,:focus-visible) .ocrHint{opacity:1}
+#icefin .settings .tasks{margin-top:22px}
+#icefin .settings .tasks button{font-size:14px;font-weight:500}
+#icefin .env .settings .tasknote{margin:6px 0;min-height:1.65em;font-size:13px}
+#icefin .env .settings :is(.checkHint,.costHint){font-size:13px;line-height:1.65;color:var(--mid);margin:14px 0}
+#icefin .settings .actions{gap:12px}
+#icefin .env .actions .primary{font-size:15px;font-weight:550}
+#icefin .env .archive .iconAction{display:inline-grid;place-items:center;padding:0;width:36px;height:36px}
+#icefin .env .archive .iconAction svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+#icefin .archive [data-open=recent]{font:500 20px/1 var(--font);padding:10px 13px}
+#icefin .archive input[type=search]{min-width:0}
+#icefin .archive .entry strong{font-weight:560;line-height:1.55}
+#icefin .env .story p{font:410 clamp(15px,1.12vw,17px)/1.85 var(--font);letter-spacing:.008em}
+#icefin .env .endline{font-weight:430;letter-spacing:.005em}
+@media(hover:none){#icefin .env .drop .ocrHint{opacity:1}}
+@media(max-width:700px){
+ #icefin .settings .tasks button{font-size:12px}
+ #icefin .env .actions .primary{font-size:14px}
+ #icefin .env .tagline{font-size:10px}
+ #icefin .env .settings .tasknote{font-size:12px}
+ #icefin .env .settings .costHint{font-size:12px}
+}

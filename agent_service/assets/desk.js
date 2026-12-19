@@ -47,6 +47,8 @@ function message(text,error=false) {
   $('.feedback').classList.toggle('error',error);
 }
 function controls() {
+  $('.checkHint').hidden=!!inspection;
+  $('.costHint').hidden=!inspection;
   const saved=inspection?.saved;
   $('.locale').disabled=busy;
   $('.meter').hidden=!busy;
@@ -64,7 +66,7 @@ function changeMode(next) {
   mode=next;file=null;docInput.value='';txt.value='';title.value='';attr.value='price_up';
   all('[data-input]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.input===mode)));
   $('.drop').hidden=mode!=='file';$('.paste').hidden=mode!=='text';
-  $('.drop strong').textContent=ui('拖入文档，或点击选择');
+  $('.drop strong').textContent=ui('拖入或选择文档');
   invalidate();
 }
 function pick(f) {
@@ -164,8 +166,16 @@ function selection(){
   every.indeterminate=!!picked.length&&!every.checked;
   every.disabled=!visibleReports.length;
   $('[data-bulk]').disabled=!picked.length;
-  $('.total').textContent=ui('显示 ')+visibleReports.length+' / '+library.length+ui(' 篇　已选 ')+picked.length+ui(' 篇');
+  $('[data-bulk]').hidden=!picked.length;
+  const count=visibleReports.length===library.length ? String(library.length) : visibleReports.length+' / '+library.length;
+  $('.total').textContent=(english?count+(library.length===1?' report':' reports'):count+' 篇')+
+    (picked.length?'　·　'+ui('已选')+' '+picked.length:'');
   return picked;
+}
+function archiveAction(index,action,label,path){
+  const name=ui(label);
+  return '<button class="neutral iconAction '+(action==='remove'?'danger':'')+'" data-'+action+'="'+index+
+    '" title="'+name+'" aria-label="'+name+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg></button>';
 }
 function filterReports(){
   const words=searchBox.value.trim().toLowerCase().split(/\s+/);
@@ -174,7 +184,8 @@ function filterReports(){
     '<div class="entry">'+"<input type=\"checkbox\" aria-label=\""+ui("选择 ")+esc(r.heading)+'" value="'+i+'">'+
     '<div><strong>'+esc(r.heading)+'</strong><small>'+esc(r.stamp)+'　'+esc(r.name)+'</small></div>'+
     '<div class="archivebar">'+button('data-key="'+esc(r.key)+'"',ui('在线浏览'),'neutral')+
-    button('data-get="'+i+'"',ui('下载'),'neutral')+button('data-remove="'+i+'"',ui('删除'),'neutral danger')+'</div></div>'
+    archiveAction(i,'get','下载','M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5')+
+    archiveAction(i,'remove','删除','M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7')+'</div></div>'
   ).join('')||'<div class="emptyArchive">'+
     '<svg width="64" height="58" viewBox="0 0 64 58" fill="none" stroke="currentColor" aria-hidden="true">'+
     '<path d="M7 39 32 27 57 39 32 51Z" opacity=".3"/><path d="M7 31 32 19 57 31 32 43Z" opacity=".6"/>'+
@@ -195,8 +206,8 @@ function showHistory(data){
   $('.welcome').hidden=$('.bench').hidden=$('.orbitkeys').hidden=$('[data-open="record"]').hidden=true;
   $('.tagline').textContent='FINBRIEF　/　REPORT LIBRARY';
   $('.mast h1').textContent=ui('历史记录');
-  $('.smallline').textContent=ui('按生成时间排列 · 每篇文章保留最新报告');
-  $('.footstatus').textContent=ui('本机缓存 · 浏览与下载无需调用模型');
+  $('.smallline').textContent=ui('每篇仅保留最新简报');
+  $('.footstatus').textContent=ui('存储在本机');
   library=data.items;
   filterReports();
   if(data.removed.length)$('.total').textContent+=ui('　已删除 ')+data.removed.length+ui(' 篇');
@@ -206,8 +217,8 @@ function inputView() {
   $('.welcome').hidden=false;$('.bench').hidden=true;
   $('.orbitkeys').hidden=true;$('.tagline').innerHTML='<span></span>FINBRIEF　/　RESEARCH DESK';
   $('.mast h1').innerHTML=ui("读懂金融原文，")+'<em>'+ui("核对每条结论")+'</em>';
-  $('.smallline').textContent=ui('英文文档　/　四维分析　/　中文研究简报');
-  $('.footstatus').textContent=ui('仅本地导入 · 模型连接未检查');
+  $('.smallline').textContent=ui('从英文原文到可溯源的中文简报');
+  $('.footstatus').textContent=ui('模型连接未检查');
   $('[data-open="record"]').hidden=true;controls();
 }
 function send(action, data={}) {
@@ -234,10 +245,13 @@ async function submit() {
   }
 }
 let filePath=null;
+function withUnit(n,cn,unit){
+  return n+' '+(english ? unit+(Number(n)===1?'':'s') : cn);
+}
 function describeInspection(data){
     const saved=data.saved;
-    const info=(data.pages?data.pages+ui(' 页 · '):'')+data.count+ui(' 个片段。')+(data.first?ui('首行符合黄金标题规则。'):'');
-    message(info+(saved?ui(' 命中 ')+saved.updated+ui(' 保存的「')+saved.source+ui('」，属性 ')+saved.attribute+ui('。原报告使用原文件位置，修改标题或属性后请重新生成。'):ui(' 可开始分析，提交将调用真实模型及 DeepSeek。')));
+    const info=(data.pages?withUnit(data.pages,'页','page')+' · ':'')+withUnit(data.count,'个片段','passage')+(english?'. ':'。')+(data.first?ui('首行符合黄金标题规则。'):'');
+    message(info+(saved?ui(' 命中 ')+saved.updated+ui(' 保存的「')+saved.source+ui('」，属性 ')+saved.attribute+ui('。原报告使用原文件位置，修改标题或属性后请重新生成。'):ui(' 材料已就绪。')));
 }
 watch('value',()=>{
   if(!props.value)return;
@@ -482,7 +496,7 @@ function renderReport(){
   $('.tagline').innerHTML='<span></span>'+(doc.demo?'NORTHSTAR GOLD　/　Q3 RESEARCH':'FINBRIEF　/　RESEARCH BRIEF');
   $('.mast h1').innerHTML=esc(doc.heading).replace(/(\d+(?:\.\d+)?%)/g,'<em>$1</em>');
   $('.smallline').innerHTML='<span class="sample">'+(doc.demo?ui('离线示例'):cached?ui('本机缓存'):ui('本次分析'))+'</span>'+
-    (doc.pages?' · '+Number(doc.pages)+ui(' 页'):'')+(segments.length?' · '+segments.length+ui(' 个证据片段'):'')+
+    (doc.pages?' · '+withUnit(Number(doc.pages),'页','page'):'')+(segments.length?' · '+withUnit(segments.length,'个证据片段','passage'):'')+
     (doc.errors?' · '+Number(doc.errors)+ui(' 项失败'):'');
   $('.file').classList.toggle('pdf',/\.pdf$/i.test(doc.name));
   $('.file').innerHTML='<div class="sheet">'+(/\.pdf$/i.test(doc.name)?'PDF':/\.docx$/i.test(doc.name)?'DOC':'TXT')+'</div><strong>'+esc(doc.name)+'</strong>';
@@ -514,7 +528,7 @@ function openView(v){
   switch(v){
     case 'desk': if(doc)renderReport();else inputView();break;
     case 'import':inputView();break;
-    case 'fill':changeMode('text');txt.value='Gold prices rise as the dollar weakens.\nNorthstar Gold reported quarterly revenue of $112 million, up 12% year over year. The company was founded by Maya Chen and is headquartered in London.';controls();message(ui('这是合成英文案例。分析此原文会调用真实服务，免调用体验请选“打开离线示例”。'));break;
+    case 'fill':changeMode('text');txt.value='Gold prices rise as the dollar weakens.\nNorthstar Gold reported quarterly revenue of $112 million, up 12% year over year. The company was founded by Maya Chen and is headquartered in London.';controls();message(ui('示例文本也会调用真实模型。免调用请选择「离线示例」。'));break;
     case 'clear':changeMode(mode);break;
     case 'demo':message(ui('正在加载本地示例…'));send('demo');break;
     case 'recent':send('library');break;
@@ -581,7 +595,7 @@ root.addEventListener('click',async e=>{
     }
     else {
       inputView();
-      $('.drop strong').textContent=file?.name||ui('拖入文档，或点击选择');
+      $('.drop strong').textContent=file?.name||ui('拖入或选择文档');
       if(inspection)describeInspection(inspection);
     }
     return;
