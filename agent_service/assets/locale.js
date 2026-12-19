@@ -2,6 +2,22 @@
 let english=false;
 try {english=localStorage.getItem('finbrief.lang')==='en';} catch {}
 const translations={
+  "原文溯源":"Source reader","黄金市场":"Gold market","新建研究简报":"New research brief",
+  "完整原文":"Full source","片段分析":"Passage analysis",
+  "黄金标题属性":"Gold headline attribute","情绪分析":"Sentiment","实体识别":"Entities",
+  "自动检测全部九种黄金标题属性":"Automatically check all nine headline attributes",
+  "涉及金价":"Mentions gold price","价格上涨":"Price increase","价格持平":"Unchanged price","价格下跌":"Price decrease",
+  "过去价格":"Past price","未来价格":"Future price","过去事件":"Past event","未来事件":"Future event","资产比较":"Asset comparison","已提及":"Mentioned",
+  "原报告使用原文件位置，修改标题后请重新生成。":"The saved report uses the original file locations. Regenerate after changing the headline.",
+  "历史报告仅检测单项标题属性，重新生成可检测全部九项。":"The saved report checked one headline attribute. Regenerate to check all nine.",
+  "请先导入材料或打开离线示例。":"Import a document or open the offline demo first.",
+  "旧版缓存缺少结构化证据。":"This saved version has no structured evidence.",
+  "实体检索":"Entity lookup","全文出现":"Mentions","次":"times","关联实体":"Related entities",
+  "正在检索公开资料…":"Looking up public information…","维基百科 · 阅读来源":"Wikipedia · Read source",
+  "来源：维基百科":"Source: Wikipedia","来源：原文总结":"Source: document summary",
+  "未找到明确的公开条目":"No matching public article found",
+  "公开资料暂不可用":"Public information is temporarily unavailable",
+  "以下正文分析使用包含标题的原始片段。":"These results use the original passage, including its title.",
   "仅本地检查 · 分析可能收费":"Local check · Analysis may incur charges",
   "扫描件请先做文字识别":"Run OCR on scans first",
   "已选":"Selected",

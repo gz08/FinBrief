@@ -107,6 +107,18 @@ def market_headlines():
     return headlines()
 
 
+@app.get("/entity/lookup")
+def entity_lookup(name: str, language: str = "zh"):
+    from .entity_lookup import lookup
+    name = name.strip()
+    if not name or len(name) > 160 or language not in ("zh", "en"):
+        raise HTTPException(400, "实体名称或语言无效")
+    try:
+        return lookup(name, language)
+    except (requests.RequestException, ValueError, KeyError):
+        return {"status": "unavailable"}
+
+
 @app.get("/downloads/{key}/{kind}")
 def download(key: str, kind: str):
     types = {"pdf": "application/pdf", "json": "application/json",

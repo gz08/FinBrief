@@ -19,6 +19,7 @@ GUIDE = """你是中文金融研究编辑。只根据输入数据写一份连贯
 只返回 JSON 对象，每个字段是非空纯文本字符串，不用 Markdown。
 title 为具体事件标题，summary 先讲最重要的变化和时间，numbers 列出数字、单位、期间和比较基准，
 drivers 区分原文解释与推断，不把时间先后当因果。signals 综合黄金标题属性、情绪、实体与关系，
+黄金标题属性只列出成功且值为 yes 的命中项，值为 no 的属性无需在简报中逐项列出。
 区分模型判断与事实，保留分歧和三元组方向。失败、不适用或空结果不能补造。仅输出上述五个字段。
 跨段合并重复信息，不能累加重复数字，不虚构事实、置信度、预测或投资建议。没有证据的字段注明资料未提供。
 关键陈述后用 [S1] 这样的原始片段编号标注证据，不得编造编号。不按片段逐条复述。全文约 500 至 850 字。"""
@@ -109,7 +110,7 @@ def process(path, text, title, attr, call, health, lock, failure, progress, *,
                     chunks.append((label, body, offset, s))
                 offset += len(s)
         view.update(count=len(chunks), pages=len(pages) if path and Path(path).suffix.lower()==".pdf" else None,
-                    name=Path(path).name if path else "手填原文", attribute=attr)
+                    name=Path(path).name if path else "手填原文", attribute="all")
         title = title.strip()
         if title and not any(title in body for _,body in pages):
             raise ValueError("黄金标题必须原样摘自正文")
@@ -119,7 +120,7 @@ def process(path, text, title, attr, call, health, lock, failure, progress, *,
                 title = first
         if title and not re.search(r"\bgold\b|\bXAU", title, re.I):
             raise ValueError("仅支持黄金标题，请清空非黄金标题")
-        if attr not in CATALOG["headline"]["attributes"]:
+        if attr != "all" and attr not in CATALOG["headline"]["attributes"]:
             raise ValueError("标题属性无效")
         title_page = next(((l,b,b.index(title)) for l,b in pages if title and title in b), None)
         view["resolved_title"] = title
@@ -134,26 +135,31 @@ def process(path, text, title, attr, call, health, lock, failure, progress, *,
             evidence.append(dict(id=sid, source=location(label, body, offset, part), text=part, analysis=analysis))
             shown = {**evidence[-1], "analysis": []}
             view["evidence"].append(shown)
-            def record(r, note="", span=None, start=0):
+            def record(r, note="", span=None, start=0, params=None):
+                params = params or {}
                 item = {k:r[k] for k in ("task","status","result")}
+                if params:
+                    item["params"] = params
                 if span is not None:
                     item["source_text"] = span
                 analysis.append(item)
                 error = r.get("error") or {}
                 shown["analysis"].append({**r, "note":note, "source_text":span or part,
                     "source":location(label, body, offset+start, span or part),
-                    "params":{"attribute":attr} if r["task"]=="headline" else {}})
+                    "params":params})
                 source = f"[{sid}] "+location(label, body, offset+start, span or part)
                 source += "\n“"+excerpt(span or part, r)+"”"
                 if r["status"] == "not_applicable":
                     source = "未提供适用的黄金标题"
                 table.append([source, TASKS[r["task"]], r["status"],
+                              (params["attribute"]+"：" if r["task"]=="headline" and params and r["status"]!="success" else "")+
                               describe(r) + (" · "+error["code"] if error else "")
                               + (" · "+note if note else "")])
             if not title_page and sid == "S1":
-                record(headline)
+                record(headlines[0][1])
             elif title_page and label == title_page[0] and offset <= title_page[2] < offset+len(part):
-                record(headline, span=title, start=title_page[2]-offset)
+                for attribute, row in headlines:
+                    record(row, span=title, start=title_page[2]-offset, params={"attribute":attribute})
             for task in ("sentiment","ner","finred"):
                 results = recover(tracked, task, part)
                 cursor = 0
@@ -169,8 +175,16 @@ def process(path, text, title, attr, call, health, lock, failure, progress, *,
             view["checked"] = True
             current = next((f"S{i}" for i,(label,_,offset,s) in enumerate(chunks,1)
                             if title_page and label==title_page[0] and offset<=title_page[2]<offset+len(s)), "S1")
-            headline = tracked("headline",title,{"attribute":attr}) if title else failure(
-                "headline","task_not_applicable","无黄金标题","not_applicable")
+            headlines = []
+            if title:
+                attributes = CATALOG["headline"]["attributes"]
+                for i, attribute in enumerate(attributes,1):
+                    progress(.02+.06*i/len(attributes), desc=f"黄金标题属性 · {i}/{len(attributes)}")
+                    if snapshot is not None:
+                        yield f"专业模型分析 · 黄金标题属性 · {i}/{len(attributes)}", [], "", "", None, None
+                    headlines.append((attribute, tracked("headline",title,{"attribute":attribute})))
+            else:
+                headlines.append((None, failure("headline","task_not_applicable","无黄金标题","not_applicable")))
             for i,(label,body,offset,part) in enumerate(chunks):
                 current = f"S{i+1}"
                 progress(.08+.67*i/len(chunks),desc=f"真实模型 · {label} · {i+1}/{len(chunks)}")
@@ -253,7 +267,7 @@ def dispatch(req, upload_root, call, health, lock, failure, progress):
     path = _uploaded(req.get("path"), upload_root)
     text = req.get("text") or ""
     title = (req.get("title") or "").strip()
-    attr = req.get("attribute", "price_up")
+    attr = "all"
     key, name = cache.identify(path, text)
     old = cache.read(key)
     if action == "inspect":
@@ -294,9 +308,7 @@ def build_page(call, health, lock, failure):
     def asset(name):
         return (assets/name).read_text(encoding="utf-8")
 
-    choices = "".join(f'<option value="{escape(k)}">{escape(presentation.ATTRIBUTES.get(k,k))}</option>'
-                      for k in CATALOG["headline"]["attributes"])
-    shell = asset("desk.html").replace("<!--ATTRIBUTES-->", choices)
+    shell = asset("desk.html")
     with gr.Blocks(title="FinBrief · 金融研究工作台", analytics_enabled=False) as page:
         desk = gr.HTML(value="", html_template=shell, elem_id="finbrief-ui",
                        head='<link rel="stylesheet" href="/finbrief-assets/cyber_glass.css">',

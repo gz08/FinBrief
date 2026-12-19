@@ -28,6 +28,11 @@ class DeskTests(unittest.TestCase):
         with patch.object(workspace, "synthesize") as model:
             report = self.execute("demo")["doc"]
             self.assertEqual(len(report["evidence"]), 4)
+            headline = [row for row in report["evidence"][0]["analysis"] if row["task"] == "headline"]
+            self.assertEqual({row["result"]["attribute"] for row in headline},
+                             set(workspace.CATALOG["headline"]["attributes"]))
+            self.assertEqual({row["result"]["attribute"] for row in headline if row["result"]["value"] == "yes"},
+                             {"price", "price_up"})
             self.assertFalse(presentation.invalid_refs(report["sections"], report["evidence"]))
             self.assertFalse(cache.DB.exists())
             self.call.assert_not_called()
@@ -67,7 +72,14 @@ class DeskTests(unittest.TestCase):
             result = self.execute("analyze", text=text, key=key)
         self.assertIn("Export failed", result["warning"])
         self.assertIsNone(cache.read(key))
-        self.assertEqual(len(result["doc"]["attempts"]), 4)
+        attempts = result["doc"]["attempts"]
+        self.assertEqual(len(attempts), 12)
+        self.assertEqual([attempt["params"]["attribute"] for attempt in attempts
+                          if attempt["response"]["task"] == "headline"],
+                         list(workspace.CATALOG["headline"]["attributes"]))
+        headline = [row for row in result["doc"]["evidence"][0]["analysis"] if row["task"] == "headline"]
+        self.assertEqual(len(headline), 9)
+        self.assertTrue(all(row["params"]["attribute"] == row["result"]["attribute"] for row in headline))
         self.assertEqual(result["doc"]["sections"][-1][0], "引用待核对")
         for row in compose.call_args.args[0][0]["analysis"]:
             self.assertNotIn("raw_output", row)

@@ -115,7 +115,9 @@ def demo():
     for i, (name, body, entities, triples) in enumerate(pages, 1):
         rows = []
         if i == 1:
-            rows.append(("headline", {"attribute": "price_up", "value": "yes"}))
+            rows.extend(("headline", {"attribute": attribute,
+                                      "value": "yes" if attribute in ("price", "price_up") else "no"})
+                        for attribute in ATTRIBUTES)
         rows.extend([
             ("sentiment", {"label": "positive" if i <= 2 else "neutral"}),
             ("ner", {"entities": [dict(text=n, type=k) for n, k in entities]}),
@@ -124,7 +126,7 @@ def demo():
         source = f"第 {i} 页 · 第 1 行 · 字符 1–{len(body)}"
         evidence.append(dict(id=f"S{i}", name=name, text=body, source=source,
                              analysis=[dict(task=k, status="success", mode="mock", result=v,
-                                            source=source, params={"attribute": "price_up"} if k == "headline" else {})
+                                            source=source, params={"attribute": v["attribute"]} if k == "headline" else {})
                                        for k, v in rows]))
     sections = list(zip(HEADS, [
         "美元走弱之际，黄金价格上涨。[S1] 北辰黄金披露，第三季度营收同比增长 12%。[S2]",
@@ -133,7 +135,7 @@ def demo():
         "标题提及金价上涨。四个片段中两个正向、两个中性。Maya Chen 创立了总部位于伦敦的北辰黄金。[S3] Aurora Labs 是其子公司。[S4]",
     ]))
     return dict(key="demo", demo=True, heading="北辰黄金三季度营收增长 12%",
-                name="Northstar_Q3.pdf", attribute="price_up", title=pages[0][1],
+                name="Northstar_Q3.pdf", attribute="all", title=pages[0][1],
                 pages=4, sections=sections, evidence=evidence, errors=0)
 
 

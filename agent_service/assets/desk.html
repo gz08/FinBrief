@@ -2,13 +2,13 @@
  <header class="navtop">
   <div class="brand"><i aria-hidden="true"></i>FinBrief</div>
   <nav aria-label="主菜单">
-   <button data-open="desk" aria-current="page">研究工作台</button>
-   <button data-panel="overview">研究概览</button>
-   <button data-panel="markets">市场概览</button>
-   <button data-open="recent">历史记录</button>
+   <button data-open="desk" aria-current="page">研究简报</button>
+   <button data-open="source">原文溯源</button>
+   <button data-panel="markets">黄金市场</button>
   </nav>
   <div class="prefs">
-  <button class="pauseFlow" aria-label="暂停动效">Ⅱ</button>
+  <button class="historyLink" data-open="recent">历史记录</button>
+  <button class="pauseFlow" aria-label="暂停动效" hidden>Ⅱ</button>
   <div class="langs" role="group" aria-label="Language"><button data-lang="zh-CN">中</button><button data-lang="en">EN</button></div>
   <button hidden class="locale" lang="en" aria-label="Switch to English">EN</button>
   </div>
@@ -75,7 +75,7 @@
      <details>
       <summary>高级设置</summary>
       <label>黄金标题（原文）<input id="fb-title" type="text" placeholder="留空时自动检测首行"></label>
-      <label>分析问题<select id="fb-attr"><!--ATTRIBUTES--></select></label>
+      <small>自动检测全部九种黄金标题属性</small>
      </details>
      <small class="checkHint">仅本地检查 · 分析可能收费</small>
      <small class="costHint" hidden>确认分析后，原文将发送至学校模型和 DeepSeek，可能多次计费。原文和简报保存在本机。</small>
@@ -88,28 +88,21 @@
    </div>
   </section>
   <div class="bench" hidden>
-   <aside class="sources glass">
-    <div class="cap">研究材料</div>
-    <div class="file"></div>
-    <div class="hair"></div>
-    <div class="micro">原文片段</div>
-    <div class="sourceitems"></div>
-    <button class="neutral change" data-open="import">更换材料</button>
-   </aside>
    <section class="paper glass">
     <div class="tabline">
-     <div class="track" role="group" aria-label="报告视图"><button data-tab="0">研究简报</button><button data-tab="1">四维分析</button><button data-tab="2">关系图谱</button></div>
-     <button class="primary" data-open="download">↓ 导出</button>
+     <div class="file"></div>
+     <div class="reportActions"><button class="neutral" data-open="import">更换材料</button><button class="primary" data-open="download">↓ 导出</button></div>
     </div>
     <div class="notice" role="status" hidden></div><div class="page" aria-live="polite"></div>
    </section>
-   <aside class="glass lens">
-    <div class="lenshead"><div class="cap">证据溯源</div><div class="rail"><button data-move="-1" aria-label="上一个证据片段">‹</button><button data-move="1" aria-label="下一个证据片段">›</button></div></div>
+   <aside class="glass lens" hidden>
+    <div class="lenshead"><div class="cap">片段分析</div><div class="rail"><button data-move="-1" aria-label="上一个证据片段">‹</button><button data-move="1" aria-label="下一个证据片段">›</button></div></div>
     <div class="proof" aria-live="polite"></div>
    </aside>
   </div>
   <div class="endline">
    <div class="motion"><details class="speedMenu"><summary>动效速度</summary><div><input aria-label="动效速度" id="flowSpeed" type="range" min="5" max="100" step="5" value="35"><output for="flowSpeed">0.35×</output></div></details><button type="button" class="freeze" hidden>暂停动效</button></div><div class="footstatus"><span class="dot"></span> 模型连接未检查</div><button data-open="record">查看处理记录 <span>↗</span></button></div>
+  <aside class="entityCard" popover="manual" aria-label="实体检索" hidden></aside>
   <dialog class="popup glass" aria-labelledby="icefin-dialog"><div class="lenshead"><h2 id="icefin-dialog"></h2><button class="x" aria-label="关闭" data-close>×</button></div><div class="popcopy"></div></dialog>
  </div>
 </div>
