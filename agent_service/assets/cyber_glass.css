@@ -872,14 +872,17 @@ html[data-finbrief=night] body,html[data-finbrief=night] .gradio-container{backg
 #icefin .overviewPanel h2{font-size:16px;font-weight:650;line-height:1.4;color:#26394f}
 #icefin .overviewTools{display:flex;gap:5px}
 #icefin .overviewTools button{background:#f5f8fc;border:1px solid #dce4ee;border-radius:6px;box-shadow:none;padding:5px 9px;color:#315875;font-size:12px}
-#icefin .overviewViewport{height:410px;overflow:auto;display:flex;position:relative;border:1px solid #e7edf4;border-radius:8px;background:radial-gradient(circle,#cbd8e8 0.75px,transparent 0.9px) 0 0/16px 16px,#f8fafc;cursor:grab;touch-action:none}
+#icefin .overviewViewport{height:clamp(440px,55vh,540px);overflow:auto;display:flex;position:relative;border:1px solid #e7edf4;border-radius:8px;background:radial-gradient(circle,#cbd8e8 0.75px,transparent 0.9px) 0 0/16px 16px,#f8fafc;cursor:grab;touch-action:none}
 #icefin .overviewViewport:active{cursor:grabbing}
 #icefin .overviewGraph{display:block;margin:auto;min-width:0;max-width:none;overflow:visible;flex:none}
 #icefin .overviewGraph text{font-family:var(--font);user-select:none;pointer-events:none}
 #icefin .overviewGraph .edgeLine{fill:none;stroke:#95a8be;stroke-width:1.8}
 #icefin .overviewGraph .edgeTarget{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}
 #icefin .overviewEdge text{font-size:12px;fill:#48627f;paint-order:stroke;stroke:#f8fafc;stroke-width:4px;stroke-linejoin:round}
-#icefin .overviewNode{cursor:pointer;outline:none}
+#icefin .overviewEdge.edgeLabelHidden text{opacity:0}
+#icefin .overviewEdge.edgeLabelHidden:is(:hover,:focus-visible,.isSelected) text{opacity:1}
+#icefin .overviewNode{cursor:grab;outline:none}
+#icefin .overviewNode:active{cursor:grabbing}
 #icefin .overviewNode rect{fill:#edf2f8;stroke:#aabed3;stroke-width:1.3}
 #icefin .overviewNode[data-kind=organization] rect{fill:#e6effb;stroke:#8daed9}
 #icefin .overviewNode[data-kind=person] rect{fill:#e8f5ee;stroke:#93c6a9}
@@ -887,6 +890,7 @@ html[data-finbrief=night] body,html[data-finbrief=night] .gradio-container{backg
 #icefin .overviewNode text{font-size:13px;font-weight:600;fill:#26425d}
 #icefin .overviewNode .nodeType{font-size:10px;font-weight:450;fill:#6b7c90}
 #icefin .overviewNode:is(:hover,:focus-visible,.isSelected) rect{stroke:#2768b0;stroke-width:2.4}
+#icefin .overviewNode.isRelated rect{stroke:#5287c2;stroke-width:2}
 #icefin .overviewEdge:is(:hover,:focus-visible,.isSelected) .edgeLine{stroke:#2768b0;stroke-width:2.8}
 #icefin .overviewEdge:focus-visible{outline:none}
 #icefin .overviewGraph .isDimmed{opacity:.22}
@@ -915,7 +919,7 @@ html[data-finbrief=night] body,html[data-finbrief=night] .gradio-container{backg
 @media(max-width:850px){
  #icefin .overviewGrid{grid-template-columns:minmax(0,1fr)}
  #icefin.overviewMode .env .glass.paper{padding:14px}
- #icefin .overviewViewport{height:370px}
+ #icefin .overviewViewport{height:420px}
 }
 @media(max-width:480px){
  #icefin .overviewStats{gap:6px}

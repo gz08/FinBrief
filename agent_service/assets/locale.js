@@ -2,7 +2,7 @@
 let english=false;
 try {english=localStorage.getItem('finbrief.lang')==='en';} catch {}
 const translations={
-  "原文溯源":"Source reader","黄金市场":"Gold market","新建研究简报":"New research brief",
+  "原文溯源":"Source reader","黄金市场":"Gold market","市场分析":"Market analysis","新建研究简报":"New research brief",
   "完整原文":"Full source","片段分析":"Passage analysis",
   "黄金标题属性":"Gold headline attribute","情绪分析":"Sentiment","实体识别":"Entities",
   "自动检测全部九种黄金标题属性":"Automatically check all nine headline attributes",

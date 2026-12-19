@@ -99,44 +99,53 @@ def inspect(path, text):
 
 
 def demo():
-    """A self-contained, four-page synthetic fixture, never sent to an API or SQLite."""
+    """A self-contained synthetic financial article, never sent to a model or SQLite."""
     org, person, place, sub = "Northstar Gold", "Maya Chen", "London", "Aurora Labs"
-    pages = [
-        ("黄金行情", "Gold prices rise as the dollar weakens.", [], []),
-        ("季度营收", "Northstar Gold reported third-quarter revenue of $112 million, up 12% from a year earlier.",
-         [(org, "organization")], []),
-        ("创始与总部", "Northstar Gold was founded by Maya Chen and is headquartered in London.",
-         [(org, "organization"), (person, "person"), (place, "location")],
-         [("founded_by", person), ("headquarters_location", place)]),
-        ("子公司", "Aurora Labs is a subsidiary of Northstar Gold.",
-         [(sub, "organization"), (org, "organization")], [("subsidiary", sub)]),
+    distributor, owner = "Harbor Metals", "Riverstone Capital"
+    passages = [
+        ("黄金行情", "Gold prices rise, outperforming silver as traders weigh further upside.", "positive", [], []),
+        ("季度业绩", "Northstar Gold reported third-quarter revenue of $112 million, up 12% year on year. Gold output increased 5%, while stronger bullion prices supported sales.",
+         "positive", [(org, "organization")], []),
+        ("公司结构", "Northstar Gold was founded by Maya Chen and is headquartered in London. The company has a refining subsidiary, Aurora Labs, headquartered in Toronto.",
+         "neutral", [(org, "organization"), (person, "person"), (place, "location"), (sub, "organization"), ("Toronto", "location")],
+         [(org, "founded_by", person), (org, "headquarters_location", place), (org, "subsidiary", sub), (sub, "headquarters_location", "Toronto")]),
+        ("成本压力", "Aurora Labs said operating costs rose 18% as energy prices increased. Its operating margin fell from 19% to 14%, limiting the benefit of higher gold prices.",
+         "negative", [(sub, "organization")], []),
+        ("供应链关系", "Harbor Metals distributes refined gold from Aurora Labs and is headquartered in London. Harbor Metals is owned by Riverstone Capital, which is headquartered in New York.",
+         "neutral", [(distributor, "organization"), (sub, "organization"), (place, "location"), (owner, "organization"), ("New York", "location")],
+         [(sub, "distributed_by", distributor), (distributor, "headquarters_location", place), (distributor, "owned_by", owner), (owner, "headquarters_location", "New York")]),
+        ("经营展望", "Northstar Gold warned that weak demand could delay expansion in Canada, despite cash reserves rising to $46 million. Management gave no precise timetable for the project.",
+         "negative", [(org, "organization"), ("Canada", "location")], []),
     ]
     evidence = []
-    for i, (name, body, entities, triples) in enumerate(pages, 1):
+    offset = 0
+    for i, (name, body, mood, entities, triples) in enumerate(passages, 1):
         rows = []
         if i == 1:
             rows.extend(("headline", {"attribute": attribute,
-                                      "value": "yes" if attribute in ("price", "price_up") else "no"})
+                                      "value": "yes" if attribute in ("price", "price_up", "price_future", "gold_asset_comparison") else "no"})
                         for attribute in ATTRIBUTES)
         rows.extend([
-            ("sentiment", {"label": "positive" if i <= 2 else "neutral"}),
+            ("sentiment", {"label": mood}),
             ("ner", {"entities": [dict(text=n, type=k) for n, k in entities]}),
-            ("finred", {"triples": [dict(head=org, relation=r, tail=t) for r, t in triples]}),
+            ("finred", {"triples": [dict(head=h, relation=r, tail=t) for h, r, t in triples]}),
         ])
-        source = f"第 {i} 页 · 第 1 行 · 字符 1–{len(body)}"
+        source = f"第 1 页 · 第 {i} 行 · 字符 {offset + 1}–{offset + len(body)}"
+        offset += len(body) + 1
         evidence.append(dict(id=f"S{i}", name=name, text=body, source=source,
                              analysis=[dict(task=k, status="success", mode="mock", result=v,
                                             source=source, params={"attribute": v["attribute"]} if k == "headline" else {})
                                        for k, v in rows]))
     sections = list(zip(HEADS, [
-        "美元走弱之际，黄金价格上涨。[S1] 北辰黄金披露，第三季度营收同比增长 12%。[S2]",
-        "季度营收：1.12 亿美元；第三季度 [S2]\n营收同比增长：12%；以上年同期为基准 [S2]\n材料未披露利润和现金流。",
-        "美元走弱之际出现黄金价格上涨。[S1]\n北辰黄金披露第三季度营收同比增长，但现有材料不足以判断金价对营收增长的贡献。[S2]\n仍需核对销量和实际售价。[S1][S2]",
-        "四个片段中两个正向、两个中性，主要正向信息来自金价上涨和营收增长。[S1][S2] 公司关系信息明确了创始人、总部及子公司。[S3][S4] 盈利质量及金价波动对经营表现的影响仍需进一步核实。",
+        "黄金价格上涨并跑赢白银，市场关注进一步上涨的可能。[S1] 北辰黄金第三季度收入同比增长 12%，但炼金子公司成本上升、利润率下滑，扩张项目也面临延期风险。[S2][S4][S6]",
+        "季度营收：1.12 亿美元；第三季度 [S2]\n营收同比增长：12%；以上年同期为基准 [S2]\n黄金产量增长：5%；第三季度 [S2]\n运营成本增长：18%；Aurora Labs [S4]\n运营利润率：14%；此前为 19% [S4]\n现金储备：4600 万美元；北辰黄金 [S6]",
+        "金价上涨与黄金产量增加共同支持北辰黄金的销售表现。[S1][S2]\n能源成本上升推高 Aurora Labs 的运营成本，压缩其运营利润率。[S4]\nHarbor Metals 经销 Aurora Labs 的精炼黄金，两者通过供应链形成业务联系。[S5]\n需求疲弱可能导致加拿大扩张计划延期，具体时间表尚未披露。[S6]",
+        "全文情绪分布呈现两项正向、两项中性与两项负向，收入增长和金价上行与成本压力、扩张风险同时存在。[S1][S2][S4][S6] 公司关系显示北辰黄金通过位于多伦多的子公司与伦敦经销商形成业务网络，经销商由纽约机构持有。[S3][S5] 后续应关注成本变化、销售表现和扩张时间表。",
     ]))
-    return dict(key="demo", demo=True, heading="北辰黄金三季度营收增长 12%",
-                name="Northstar_Q3.pdf", attribute="all", title=pages[0][1],
-                pages=4, sections=sections, evidence=evidence, errors=0)
+    return dict(key="demo", demo=True, heading="北辰黄金营收增长 12%，成本与扩张风险并存",
+                name="Northstar_Q3.pdf", attribute="all", title=passages[0][1],
+                pages=1, sections=sections, evidence=evidence, errors=0,
+                fictional_entities=[org, person, sub, distributor, owner])
 
 
 def demo_download(kind):

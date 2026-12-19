@@ -481,7 +481,7 @@ function entityOccurrences(name){
 }
 async function entityDescription(e){
   // The supplied example explicitly uses fictional people and organizations.
-  if(doc?.demo&&['Northstar Gold','Maya Chen','Aurora Labs'].includes(e.text))return sourceDescription(e);
+  if(doc?.demo&&(doc.fictional_entities||[]).includes(e.text))return sourceDescription(e);
   const lang=english?'en':'zh',key=lang+'\n'+e.text;
   if(!lookupCache.has(key)){
     const pending=fetch('/entity/lookup?'+new URLSearchParams({name:e.text,language:lang}))
@@ -594,6 +594,7 @@ function page(){
   root.classList.toggle('readingSource',tab===1);
   root.classList.toggle('overviewMode',tab===2);
   $('.lens').hidden=tab!==1;
+  $('.reportActions').hidden=tab!==0;
   $('.page').innerHTML=tab===1?sourceDocument():tab===2?overviewDocument():showDocument();
   syncPanel();
   if(tab===1)showProof();

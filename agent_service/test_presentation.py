@@ -27,12 +27,12 @@ class DeskTests(unittest.TestCase):
     def test_demo_is_offline(self):
         with patch.object(workspace, "synthesize") as model:
             report = self.execute("demo")["doc"]
-            self.assertEqual(len(report["evidence"]), 4)
+            self.assertEqual(len(report["evidence"]), 6)
             headline = [row for row in report["evidence"][0]["analysis"] if row["task"] == "headline"]
             self.assertEqual({row["result"]["attribute"] for row in headline},
                              set(workspace.CATALOG["headline"]["attributes"]))
             self.assertEqual({row["result"]["attribute"] for row in headline if row["result"]["value"] == "yes"},
-                             {"price", "price_up"})
+                             {"price", "price_up", "price_future", "gold_asset_comparison"})
             self.assertFalse(presentation.invalid_refs(report["sections"], report["evidence"]))
             self.assertFalse(cache.DB.exists())
             self.call.assert_not_called()
