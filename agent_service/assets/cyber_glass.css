@@ -778,6 +778,22 @@ html[data-finbrief=night] body,html[data-finbrief=night] .gradio-container{backg
 #icefin .reportActions{display:flex;gap:8px;flex-wrap:wrap}
 #icefin .env .story+.story{padding:20px 0 0;margin:22px 0 0}
 #icefin .env .story h3{font-size:18px;font-weight:650;letter-spacing:0}
+#icefin .env .page:has(.story){background:none;border:0;border-radius:0;box-shadow:none;margin-top:0;padding:0}
+#icefin .env .page:has(.story):before{display:none}
+#icefin .env .page .briefSummary{padding:20px 22px;border:1px solid #dce7f4;border-left:3px solid #2862a2;border-radius:8px;background:#f3f7fc}
+#icefin .env .briefSummary .linehead{margin-bottom:10px}
+#icefin .env .briefSummary p{font-size:17px;font-weight:480;line-height:1.85;max-width:none}
+#icefin .env .briefMetrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:12px;margin-top:12px}
+#icefin .env .briefMetric{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:#f8fafc;border:1px solid #dce4ee;border-radius:10px;padding:16px 18px;overflow-wrap:anywhere}
+#icefin .env .metricName{font:500 13px/1.5 var(--font);color:#5c6e85}
+#icefin .env .metricValue{font:650 clamp(23px,3vw,30px)/1.26 var(--font);letter-spacing:-.025em;color:#203b5f;font-variant-numeric:tabular-nums}
+#icefin .env .metricContext{font:400 12px/1.6 var(--font);color:#63758b}
+#icefin .env .metricNote{color:#64748b;font-size:13px;margin-top:10px}
+#icefin .env .driverList{list-style:none;display:grid;gap:8px;margin:12px 0 0;padding:0}
+#icefin .env .driverList li{position:relative;padding:0 0 0 17px;color:#34465c;font:410 15px/1.85 var(--font);overflow-wrap:anywhere}
+#icefin .env .driverList li:before{content:"";position:absolute;left:1px;top:.82em;width:5px;height:5px;background:#4b78ac;border-radius:50%}
+#icefin .env .briefJudgment p{background:#f8fafc;border:1px solid #e2e8f0;border-radius:9px;padding:16px 18px;margin-top:10px;max-width:none}
+#icefin .env .page .credit{margin-top:24px;padding-top:12px;color:#748195}
 #icefin .headlineResult{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;margin-bottom:26px;border:1px solid #d9e4f1;border-radius:9px;background:#f3f7fc}
 #icefin .headlineResult h3{font-size:14px;font-weight:650;margin-bottom:3px}
 #icefin .headlineResult p{font-size:13px;color:#52647a;overflow-wrap:anywhere}
@@ -843,6 +859,71 @@ html[data-finbrief=night] body,html[data-finbrief=night] .gradio-container{backg
 #icefin .entityRelated>span{display:block;color:#52647a;font-size:12px;font-weight:600;margin-bottom:6px}
 #icefin .entityRelatedTags{display:flex;flex-wrap:wrap;gap:5px}
 #icefin .entityRelatedTags span{font-size:11px;line-height:1.5;border:1px solid #dfe6ed;background:#f7f9fb;color:#34465c;border-radius:5px;padding:3px 7px;max-width:100%;overflow-wrap:anywhere}
+#icefin.overviewMode .env .bench{max-width:none}
+#icefin.overviewMode .env .glass.paper{padding:20px 24px}
+#icefin .overviewDashboard{display:grid;gap:18px}
+#icefin .overviewStats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#icefin .overviewStats>div{background:#f7f9fc;border:1px solid #dce4ee;border-radius:9px;padding:14px 18px;display:flex;flex-direction:column;gap:4px}
+#icefin .overviewStats span{font-size:13px;color:#617086}
+#icefin .overviewStats strong{font:650 28px/1.3 var(--font);font-variant-numeric:tabular-nums;color:#203b5f}
+#icefin .overviewGrid{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:16px;align-items:start}
+#icefin .overviewPanel{background:#fff;border:1px solid #dce4ee;border-radius:10px;padding:18px;min-width:0;overflow:hidden}
+#icefin .overviewPanelHeader{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+#icefin .overviewPanel h2{font-size:16px;font-weight:650;line-height:1.4;color:#26394f}
+#icefin .overviewTools{display:flex;gap:5px}
+#icefin .overviewTools button{background:#f5f8fc;border:1px solid #dce4ee;border-radius:6px;box-shadow:none;padding:5px 9px;color:#315875;font-size:12px}
+#icefin .overviewViewport{height:410px;overflow:auto;display:flex;position:relative;border:1px solid #e7edf4;border-radius:8px;background:radial-gradient(circle,#cbd8e8 0.75px,transparent 0.9px) 0 0/16px 16px,#f8fafc;cursor:grab;touch-action:none}
+#icefin .overviewViewport:active{cursor:grabbing}
+#icefin .overviewGraph{display:block;margin:auto;min-width:0;max-width:none;overflow:visible;flex:none}
+#icefin .overviewGraph text{font-family:var(--font);user-select:none;pointer-events:none}
+#icefin .overviewGraph .edgeLine{fill:none;stroke:#95a8be;stroke-width:1.8}
+#icefin .overviewGraph .edgeTarget{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}
+#icefin .overviewEdge text{font-size:12px;fill:#48627f;paint-order:stroke;stroke:#f8fafc;stroke-width:4px;stroke-linejoin:round}
+#icefin .overviewNode{cursor:pointer;outline:none}
+#icefin .overviewNode rect{fill:#edf2f8;stroke:#aabed3;stroke-width:1.3}
+#icefin .overviewNode[data-kind=organization] rect{fill:#e6effb;stroke:#8daed9}
+#icefin .overviewNode[data-kind=person] rect{fill:#e8f5ee;stroke:#93c6a9}
+#icefin .overviewNode[data-kind=location] rect{fill:#f2ebfa;stroke:#c0abd8}
+#icefin .overviewNode text{font-size:13px;font-weight:600;fill:#26425d}
+#icefin .overviewNode .nodeType{font-size:10px;font-weight:450;fill:#6b7c90}
+#icefin .overviewNode:is(:hover,:focus-visible,.isSelected) rect{stroke:#2768b0;stroke-width:2.4}
+#icefin .overviewEdge:is(:hover,:focus-visible,.isSelected) .edgeLine{stroke:#2768b0;stroke-width:2.8}
+#icefin .overviewEdge:focus-visible{outline:none}
+#icefin .overviewGraph .isDimmed{opacity:.22}
+#icefin .overviewLegend{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 0;color:#64748b;font-size:11px}
+#icefin .overviewLegend span{display:flex;gap:5px;align-items:center}
+#icefin .overviewLegend i{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid #aabed3;background:#edf2f8}
+#icefin .overviewLegend [data-kind=organization] i{background:#e6effb;border-color:#8daed9}
+#icefin .overviewLegend [data-kind=person] i{background:#e8f5ee;border-color:#93c6a9}
+#icefin .overviewLegend [data-kind=location] i{background:#f2ebfa;border-color:#c0abd8}
+#icefin .overviewGraphDetail,#icefin .overviewSentimentDetail{padding:12px 0 0;margin-top:12px;border-top:1px solid #e2e8f0;color:#334b63;font-size:13px}
+#icefin .overviewDetailRefs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#icefin .overviewDetailRefs .ref,#icefin .overviewDetailLine .ref{font-size:11px;padding:2px 6px;border-radius:4px;background:#eaf2fc;color:#225c97}
+#icefin .overviewDetailLine{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 10px;padding:7px 0;margin-top:4px;border-top:1px solid #edf1f6}
+#icefin .overviewDetailLine>span:last-child{display:flex;flex-wrap:wrap;gap:4px}
+#icefin .overviewRing{width:min(175px,100%);aspect-ratio:1;border-radius:50%;margin:14px auto 20px;display:grid;place-items:center}
+#icefin .overviewRing>div{width:76%;aspect-ratio:1;border-radius:50%;background:#fff;display:grid;place-content:center;text-align:center;gap:0}
+#icefin .overviewRing strong{font:650 31px/1.2 var(--font);font-variant-numeric:tabular-nums;color:#203b5f}
+#icefin .overviewRing small{font-size:11px;color:#617086}
+#icefin .overviewSentimentRows{display:grid;gap:5px}
+#icefin .overviewSentimentRow{display:grid;grid-template-columns:9px minmax(35px,1fr) minmax(18px,auto) minmax(38px,auto);align-items:center;gap:8px;padding:9px 6px;border-radius:6px;justify-items:start;color:#34465c;text-align:left;font-size:13px;width:100%}
+#icefin .overviewSentimentRow b,#icefin .overviewSentimentRow strong{justify-self:end;font-variant-numeric:tabular-nums;font-weight:600}
+#icefin .overviewSentimentRow[aria-pressed=true],#icefin .overviewSentimentRow:not(:disabled):hover{background:#f0f5fb}
+#icefin .overviewSentimentRow:disabled{opacity:.65;cursor:default}
+#icefin .overviewDot{width:9px;height:9px;border-radius:50%}
+#icefin .overviewEmpty{font-size:13px;text-align:center;color:#687b91;padding:30px 12px}
+@media(max-width:850px){
+ #icefin .overviewGrid{grid-template-columns:minmax(0,1fr)}
+ #icefin.overviewMode .env .glass.paper{padding:14px}
+ #icefin .overviewViewport{height:370px}
+}
+@media(max-width:480px){
+ #icefin .overviewStats{gap:6px}
+ #icefin .overviewStats>div{padding:9px 10px}
+ #icefin .overviewStats strong{font-size:23px}
+ #icefin .overviewStats span{font-size:11px}
+ #icefin .overviewPanel{padding:12px}
+}
 @media(max-width:850px){
  #icefin.readingSource .env .bench{grid-template-columns:minmax(0,1fr)}
  #icefin .env .glass.lens{position:static;max-height:none;overflow:visible}

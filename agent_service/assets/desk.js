@@ -93,7 +93,7 @@ function syncPanel(){
   }
   for(const button of all('nav button,.historyLink')){
     const selected=panel ? button.dataset.panel===panel :
-      button.dataset.open===(!archive.hidden?'recent':tab===1?'source':'desk');
+      button.dataset.open===(!archive.hidden?'recent':tab===1?'source':tab===2?'overview':'desk');
     if(selected) button.setAttribute('aria-current','page');
     else button.removeAttribute('aria-current');
   }
@@ -193,7 +193,7 @@ function showHistory(data){
   if(data.removed.includes(doc?.key)){doc=null;segments=[];rows=[];edges=[];entities=[];$('.page').replaceChildren();$('.proof').replaceChildren();}
   if(data.removed.includes(inspection?.key))inspection=null;
   controls();historyMode(true);
-  root.classList.remove('readingSource');
+  root.classList.remove('readingSource','overviewMode');
   $('.welcome').hidden=$('.bench').hidden=$('.orbitkeys').hidden=$('[data-open="record"]').hidden=true;
   $('.tagline').textContent='FINBRIEF　/　REPORT LIBRARY';
   $('.mast h1').textContent=ui('历史记录');
@@ -206,7 +206,7 @@ function showHistory(data){
 function inputView() {
   closeEntityCard();
   tab=0;historyMode(false);
-  root.classList.remove('readingSource');
+  root.classList.remove('readingSource','overviewMode');
   $('.welcome').hidden=false;$('.bench').hidden=true;
   $('.orbitkeys').hidden=true;$('.tagline').innerHTML='<span></span>FINBRIEF　/　RESEARCH DESK';
   $('.mast h1').textContent=ui('新建研究简报');
@@ -342,10 +342,41 @@ function inline(text){
     return v.endsWith('%')?'<span class="highlight">'+esc(v)+'</span>':esc(v);
   }).join('');
 }
+function briefLines(body){
+  return String(body).split(/\r?\n/).map(line=>line.trim().replace(/^[-•]\s*/, '')).filter(Boolean);
+}
+function metricCards(body){
+  const cards=[],notes=[];
+  for(const line of briefLines(body)){
+    const match=line.match(/^([^：:\n]{1,45})[：:]\s*(.+)$/);
+    if(!match){notes.push(line);continue;}
+    const [rawValue,...details]=match[2].split(/[；;]/);
+    const citations=rawValue.match(/\[S\d+\]/g)||[];
+    const value=rawValue.replace(/\[S\d+\]/g,'').trim().replace(/[。]$/,'');
+    if(!/\d/.test(value)||value.length>45){notes.push(line);continue;}
+    const context=[details.join('；'),citations.join(' ')].filter(Boolean).join(' ');
+    cards.push('<article class="briefMetric"><span class="metricName">'+esc(match[1].trim())+'</span><strong class="metricValue">'+esc(value)+'</strong>'+
+      (context?'<div class="metricContext">'+inline(context)+'</div>':'')+'</article>');
+  }
+  return (cards.length?'<div class="briefMetrics">'+cards.join('')+'</div>':'')+
+    notes.map(line=>'<p class="metricNote">'+inline(line)+'</p>').join('');
+}
+function briefSection(name,body){
+  const aliases={'执行摘要':'核心摘要','关键数据与口径':'关键数据','四维模型解读':'综合研判'};
+  const heading=aliases[name]||name;
+  let kind='',content='<p>'+inline(body)+'</p>';
+  if(heading==='核心摘要')kind=' briefSummary';
+  else if(heading==='关键数据'){
+    kind=' briefData';content=metricCards(body);
+  }else if(heading==='事件与驱动因素'){
+    kind=' briefDrivers';content='<ul class="driverList">'+briefLines(body).map(line=>'<li>'+inline(line)+'</li>').join('')+'</ul>';
+  }else if(heading==='综合研判')kind=' briefJudgment';
+  return '<section class="story'+kind+'"><div class="linehead"><h3>'+esc(ui(heading))+'</h3></div>'+content+'</section>';
+}
 function showDocument(){
   const credit=doc.demo||rows.some(r=>r.mode==='mock')?ui('离线模拟 · 未调用任何模型'):cached?ui('本机缓存 · ')+doc.updated:ui('DeepSeek 综合 · 关键结论请核实');
   if(!doc.sections.length)return '<p>'+ui("简报未生成。可查看已经返回的四维结果及证据。")+'</p>';
-  return doc.sections.map(([name,body])=>'<section class="story"><div class="linehead"><h3>'+esc(name)+'</h3></div><p>'+inline(body)+'</p></section>').join('')+
+  return doc.sections.map(([name,body])=>briefSection(name,body)).join('')+
     '<div class="credit">'+esc(credit)+'</div>';
 }
 function describe(r) {
@@ -561,10 +592,12 @@ window.addEventListener('resize',closeEntityCard);
 function page(){
   closeEntityCard();
   root.classList.toggle('readingSource',tab===1);
+  root.classList.toggle('overviewMode',tab===2);
   $('.lens').hidden=tab!==1;
-  $('.page').innerHTML=tab===1?sourceDocument():showDocument();
+  $('.page').innerHTML=tab===1?sourceDocument():tab===2?overviewDocument():showDocument();
   syncPanel();
   if(tab===1)showProof();
+  if(tab===2)mountOverview();
 }
 function selectSource(i,scroll=false){
   if(!doc||!segments[i])return;
@@ -609,6 +642,7 @@ function openView(v){
   switch(v){
     case 'desk': tab=0;if(doc)renderReport();else inputView();break;
     case 'source': if(doc){tab=1;renderReport();}else{inputView();message(ui('请先导入材料或打开离线示例。'));}break;
+    case 'overview': if(doc){tab=2;renderReport();}else{inputView();message(ui('请先导入材料或打开离线示例。'));}break;
     case 'import':inputView();break;
     case 'fill':changeMode('text');txt.value='Gold prices rise as the dollar weakens.\nNorthstar Gold reported quarterly revenue of $112 million, up 12% year over year. The company was founded by Maya Chen and is headquartered in London.';controls();message(ui('示例文本也会调用真实模型。免调用请选择「离线示例」。'));break;
     case 'clear':changeMode(mode);break;
