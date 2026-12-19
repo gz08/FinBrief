@@ -419,7 +419,7 @@ function showProof(){
   const section=(heading,body)=>'<section class="readerResult"><h3>'+ui(heading)+'</h3>'+body+'</section>';
   $('.proof').innerHTML='<div class="chipline"><strong>'+esc(s.id)+'</strong>'+esc(sourceLocation(s.source))+'</div>'+
     (s.sharedTitle?'<p class="muted">'+ui('以下正文分析使用包含标题的原始片段。')+'</p>':'')+
-    (headline.length?section('黄金标题属性','<div class="headlineHits">'+headline.map(r=>'<span>'+esc(ui(headlineLabels[r.result.attribute]||r.result.attribute))+'</span>').join('')+'</div>'):'')+
+    (headline.length?section('黄金标题属性','<div class="headlineHits">'+headline.map(r=>'<span class="moodLabel" data-attribute="'+esc(r.result.attribute)+'">'+esc(ui(headlineLabels[r.result.attribute]||r.result.attribute))+'</span>').join('')+'</div>'):'')+
     (sentiment.length?section('情绪分析',sentimentHtml):'')+
     (localEntities.length||entityRecords.some(r=>r.status!=='success')?section('实体识别',entityHtml+(localEntities.length?partial(entityRecords):'')):'')+
     (localEdges.length||relationRecords.some(r=>r.status!=='success')?section('关系图谱',graphHtml+(localEdges.length?partial(relationRecords):'')):'');

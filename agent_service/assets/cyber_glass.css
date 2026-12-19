@@ -797,7 +797,13 @@ html[data-finbrief=night] body,html[data-finbrief=night] .gradio-container{backg
 #icefin .readerResult{padding-top:18px;margin-top:18px;border-top:1px solid #e2e8f0}
 #icefin .readerResult h3{font-size:15px;font-weight:650;margin-bottom:12px}
 #icefin .headlineHits{display:flex;flex-wrap:wrap;gap:7px}
-#icefin .headlineHits span{display:inline-flex;align-items:center;border:1px solid #c6dbf1;background:#edf5ff;color:#255c93;padding:5px 10px;border-radius:6px;font-size:13px;font-weight:570}
+#icefin .headlineHits [data-attribute=price]{background:#eaf0f6;color:#405c79}
+#icefin .headlineHits [data-attribute=price_up]{background:#fce8e8;color:#b42335}
+#icefin .headlineHits [data-attribute=price_down]{background:#e6f5ec;color:#16734a}
+#icefin .headlineHits [data-attribute=price_constant]{background:#edf0f3;color:#475569}
+#icefin .headlineHits :is([data-attribute=price_past],[data-attribute=event_past]){background:#e6f0fc;color:#245c9c}
+#icefin .headlineHits :is([data-attribute=price_future],[data-attribute=event_future]){background:#f1eafa;color:#7545a4}
+#icefin .headlineHits [data-attribute=gold_asset_comparison]{background:#fff1d8;color:#9a570c}
 #icefin .sentimentItem{display:flex;align-items:center;gap:8px;margin:7px 0;flex-wrap:wrap}
 #icefin .moodLabel{display:inline-flex;padding:5px 12px;border-radius:7px;font-size:15px;font-weight:650;background:#edf0f3;color:#475569}
 #icefin .moodLabel.positive{background:#e6f5ec;color:#16734a}
