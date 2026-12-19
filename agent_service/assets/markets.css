@@ -86,10 +86,11 @@ body:not(.dark) .wave{background:var(--sky);mask-image:linear-gradient(#000 50%,
 body:not(.dark) .wave:before{opacity:.65}
 body:not(.dark) .wave svg{filter:saturate(1.35) brightness(.9)}
 body:not(.dark) .terminal{
+ backdrop-filter:blur(22px) saturate(115%);
  background:var(--panel-surface);border-color:var(--panel-border);box-shadow:var(--panel-shadow)
 }
 body:not(.dark) .terminal:before{background:var(--panel-reflection)}
-body:not(.dark) .item[aria-pressed=true]{background:linear-gradient(105deg,#dceaff,#edf3fe)}
+body:not(.dark) .item[aria-pressed=true]{background:linear-gradient(105deg,#d4e7ff,#f0f6ff)}
 body:not(.dark) .priceLine{stroke:#1d5ccd;filter:drop-shadow(0 2px 4px #4176e826)}
-body:not(.dark) .detail{background:linear-gradient(110deg,#ffffff33,#e6eeff73)}
+body:not(.dark) .detail{background:linear-gradient(110deg,#ffffff70,#e6eeff82)}
 body:not(.dark) .primary{background:var(--action);box-shadow:var(--action-shadow)}

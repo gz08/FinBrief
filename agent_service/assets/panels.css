@@ -39,7 +39,12 @@ body .label{letter-spacing:.14em;color:var(--mut);font-weight:550}
 body .primary{border:0;border-radius:10px;background:var(--action);box-shadow:var(--action-shadow);color:var(--action-text);font-weight:550}
 body .primary:hover{filter:brightness(1.055)}
 body .actions select,body .outline,body main select{border:1px solid var(--line);font-size:13px;border-radius:9px}
-body .metrics{padding:18px 0}
+body .metrics{padding:18px 0;backdrop-filter:blur(23px) saturate(115%)}
+body:not(.dark) .ledger{background:linear-gradient(115deg,#ffffffed,#f6faffdc)}
+body:not(.dark) .edge{background:linear-gradient(118deg,#ffffffaa,#eaf2ff9e);box-shadow:inset 0 1px #fff}
+body:not(.dark) .edge:hover{background:#eaf3ff}
+body .metrics button:focus-visible{outline-offset:-3px}
+body:not(.dark) .record:hover{background-color:#dfedff80}
 body .metrics strong{font-size:33px;letter-spacing:-.03em}
 body .metrics button{color:var(--mut);font-weight:510}
 body .metrics button strong{color:var(--ink)}

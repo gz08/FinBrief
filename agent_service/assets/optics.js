@@ -46,7 +46,7 @@ function surface(a,dx,dy,mobile){
  return plot(x,y)
  }
  ctx.save();
- ctx.globalAlpha=night ? .48 : .73;
+ ctx.globalAlpha=night ? .48 : .80;
  // Translucent foils follow the same contour as the tenor curve.
  for(let j=2;j>=0;j--){
  const rim=[],base=[],gleam=.65+.13*sin(.68*a+j);
@@ -74,7 +74,7 @@ function surface(a,dx,dy,mobile){
  for(let i=0;i<=40;i++)stroke(Array.from({length:37},(_,j)=>loc(i/40,j/36)),i%5?'#4086df24':'#327fe66e',.8);
  const under=new Path2D();for(const p of prev)under.lineTo(...p);under.lineTo(W*.98,H*.89);under.lineTo(start*W,H*.89);under.closePath();
  ctx.fillStyle=grad(0,H*.35,0,H*.88,[[0,'#1b7eff78'],[1,'#61bfff00']]);ctx.fill(under);
- ctx.save();ctx.shadowBlur=12;ctx.shadowColor='#087bff';stroke(prev,'#ffffff',3);ctx.restore();stroke(prev,night?'#ace4ff':'#1354cd',1.8);
+ ctx.save();ctx.shadowBlur=12;ctx.shadowColor='#087bff';stroke(prev,'#ffffff',3);ctx.restore();stroke(prev,night?'#ace4ff':'#174fc2',1.85);
  ctx.restore();
  const glint=.53+.34*(1+sin(a*.72))/2;
  const filament=grad(W*.46,0,W,0,[[0,'#5789ff00'],[glint-.2,'#8acfff45'],[glint,'#f3ffff'],[1,'#93aaff33']]);

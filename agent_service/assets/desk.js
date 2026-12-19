@@ -34,19 +34,7 @@ const relationLabel = code => english ? code.replaceAll('_',' ') : rel[code]||co
 const translateShell = bindLanguage(root);
 const motion=drawOptics(root,$,all);
 attr.value='price_up';
-function theme(t) {
-  root.dataset.tone=t;
-  all('[data-tonepick]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tonepick===t)));
-  document.documentElement.dataset.finbrief=t;
-  try {localStorage.setItem('finbrief.color',t);} catch {}
-}
-
-if(new URLSearchParams(location.search).get('appearance')==='night'){
-  root.dataset.tone=document.documentElement.dataset.finbrief='night';
-  all('[data-tonepick]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.tonepick==='night')));
-}else{
-  try {theme(localStorage.getItem('finbrief.color')==='night'?'night':'day');} catch {theme('day');}
-}
+document.documentElement.dataset.finbrief='day';
 
 function popup(name,html) {
   $('#icefin-dialog').textContent=name;
@@ -598,8 +586,7 @@ root.addEventListener('click',async e=>{
     }
     return;
   }
-  if(d.tonepick)theme(d.tonepick);
-  else if(d.close!=null)dialog.close();
+  if(d.close!=null)dialog.close();
   else if(d.copy!=null){
     try{
       await navigator.clipboard.writeText((doc.demo?'离线模拟 · ':'')+doc.heading+'\n\n'+

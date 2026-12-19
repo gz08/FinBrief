@@ -2,14 +2,9 @@
 
 ## 四页导航与数据口径
 
-| 页面 | 冰银 | 深蓝 |
-| --- | --- | --- |
-| 研究工作台 | [上传与分析](docs/screenshots/welcome.jpg) | [上传与分析](docs/screenshots/workspace-night.jpg) |
-| 研究概览 | [跨文档汇总](docs/screenshots/overview.jpg) | [跨文档汇总](docs/screenshots/overview-night.jpg) |
-| 市场概览 | [黄金与新闻](docs/screenshots/markets-silver.jpg) | [黄金与新闻](docs/screenshots/markets.jpg) |
-| 历史记录 | [报告库](docs/screenshots/history-day.jpg) | [报告库](docs/screenshots/history-night.jpg) |
+[研究工作台](docs/screenshots/welcome.jpg) · [研究概览](docs/screenshots/overview.jpg) · [黄金市场](docs/screenshots/markets-silver.jpg) · [历史记录](docs/screenshots/history-day.jpg)
 
-[简报溯源](docs/screenshots/report.jpg) · [关系图谱](docs/screenshots/graph.jpg) · [四维分析](docs/screenshots/dark.jpg)
+[简报溯源](docs/screenshots/report.jpg) · [关系图谱](docs/screenshots/graph.jpg) · [四维分析](docs/screenshots/analysis.jpg)
 
 四页共用 [lightfield.css](agent_service/assets/lightfield.css) 定义的底色、边框、背景光与主按钮。Logo 和本地字体文件沿用原版。截图中的研究结果来自离线示例，新闻和报价仅反映截图时的来源数据。
 
@@ -24,7 +19,7 @@
 
 ## 阅读与核对
 
-默认使用冰银配色，深蓝模式保留相同布局。品牌图直接使用确认版 PNG。拉丁字形使用随项目分发的 Google Sans Flex（授权见 assets/OFL.txt），中文使用系统字体。
+四页统一使用冰银界面和深色导航，保留语言与动效控制。旧版深蓝偏好和链接参数不再改变外观。品牌图直接使用确认版 PNG。拉丁字形使用随项目分发的 Google Sans Flex（授权见 assets/OFL.txt），中文使用系统字体。
 
 在 [assets](agent_service/assets) 中，desk.html 定义工作台，cyber_glass.css 控制材质、容器断点和减少动效偏好，optics.js 绘制装饰性金融曲面和刻度，locale.js 管理中英文界面，desk.js 负责选择、过滤和溯源。小屏将左右栏收进阅读顺序，点引用定位到证据。图谱只绘制实际返回的有向三元组，按主体查看，同一三元组聚合所有片段编号。无法定位的编号显示警示；编号存在也需要人工核查语义。
 
@@ -38,7 +33,7 @@
 
 ## 验证范围
 
-本机通过 20 项离线单元测试。Edge 检查了示例、视图与主题切换、关系选中和英文高亮、下载，以及 320、390、768、1024、1366、1920 像素宽度下的报告布局。隔离服务检查了 PDF 和 DOCX 上传、文本生成、缓存命中、历史搜索与重开、批量删除和综合超时。学校模型与 DeepSeek 的真实推理、费用和延迟尚未验证。
+本机通过 20 项离线单元测试。Edge 检查了示例、视图与语言切换、旧主题偏好兼容、关系选中和英文高亮、下载，以及 320、390、768、1024、1366、1920 像素宽度下的报告布局。隔离服务检查了 PDF 和 DOCX 上传、文本生成、缓存命中、历史搜索与重开、批量删除和综合超时。学校模型与 DeepSeek 的真实推理、费用和延迟尚未验证。
 
 ## 参考清单
 

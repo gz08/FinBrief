@@ -4,7 +4,7 @@ FinBrief 是一个大语言模型课程项目。工作台接收英文金融原�
 
 ![冰银工作台 · 离线示例](docs/screenshots/report.jpg)
 
-[导入文档](docs/screenshots/welcome.jpg) · [四维分析](docs/screenshots/dark.jpg) · [关系图谱](docs/screenshots/graph.jpg) · [界面设计与验证](UI_REFERENCE_IMPLEMENTATION.md)
+[导入文档](docs/screenshots/welcome.jpg) · [四维分析](docs/screenshots/analysis.jpg) · [关系图谱](docs/screenshots/graph.jpg) · [界面设计与验证](UI_REFERENCE_IMPLEMENTATION.md)
 
 | 任务 | 输出 |
 | --- | --- |

@@ -1,24 +1,24 @@
 /* Shared materials for the workspace and same-origin research views. */
 #icefin,html[data-fin-view] body{
- --base-surface:#eef2f8;
- --panel-surface:linear-gradient(124deg,#ffffffed,#f8fbffed 60%,#f4f7ffec);
- --panel-border:#8aa2c34d;
- --panel-shadow:0 12px 42px -23px #223a6f42,0 2px 6px #274a7506,inset 0 1px #fff;
- --panel-reflection:linear-gradient(90deg,transparent 3%,#629dff6e 23%,white 48%,#9881ef66 78%,transparent);
+ --base-surface:#e9eff8;
+ --panel-surface:linear-gradient(117deg,#ffffffda 0%,#fafcffad 34%,#f7fbffc9 66%,#eff5ffbc 100%);
+ --panel-border:#ffffffd9;
+ --panel-shadow:0 0 0 1px #476c9d24,0 16px 44px -22px #23478140,0 3px 8px #32517907,inset 0 1px 1px #fff,inset 0 -1px 1px #aed0ef42;
+ --panel-reflection:linear-gradient(90deg,transparent,#5499ea69 14%,#fff 34%,#ffffff9c 56%,#a9b9ffad 80%,transparent);
  --surface-ink:#111e35;
- --surface-muted:#50617b;
+ --surface-muted:#455975;
  --surface-link:#1858b5;
  --surface-line:#556d9429;
- --surface-selection:#397eef0c;
- --surface-input:#f0f4fb;
- --sky:radial-gradient(ellipse at 63% -20%,#85c5ff85,transparent 53%),
-  radial-gradient(ellipse at 95% -9%,#b4a1f95c,transparent 46%),
-  linear-gradient(155deg,#fbfcff,#eaf1fa 57%,#f2f5fc);
- --horizon:linear-gradient(164deg,transparent 34%,#ffffff78 44%,#adcbff4a 50%,transparent 57%);
+ --surface-selection:#357fff11;
+ --surface-input:#f2f6fc;
+ --sky:radial-gradient(ellipse at 66% 6%,#83c2ff85,transparent 51%),
+  radial-gradient(ellipse at 95% 5%,#bcb7fc67,transparent 50%),
+  radial-gradient(ellipse at 20% 55%,#fff9,transparent 48%),linear-gradient(155deg,#f8fbff,#dce9fa 64%,#e9eff8);
+ --horizon:linear-gradient(164deg,transparent 31%,#faffffad 45%,#bae0ff66 50%,transparent 56%);
  --spring:cubic-bezier(.19,1.22,.31,1);
- --action:linear-gradient(170deg,#367ceb,#1859cb);
+ --action:linear-gradient(158deg,#2f78ed,#104fbe 87%);
  --action-text:white;
- --action-shadow:inset 0 1px #ffffff57,0 3px 9px #0f55bb20;
+ --action-shadow:inset 0 1px 1px #ffffff70,inset 0 -1px 1px #103b9940,0 4px 12px #0f55bb24;
  --light-edge:#377ce02b;
 }
 #icefin[data-tone=night],html[data-fin-view] body.dark{
